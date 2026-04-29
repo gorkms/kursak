@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.env
+reports/*
+!reports/.gitkeep
+*.db
+samples/
+malware/
+*.elf
+*.bin
+
+# release helper outputs
+scripts/*.log
+SHA256SUMS
+*.changes
+*.buildinfo
+*.dsc

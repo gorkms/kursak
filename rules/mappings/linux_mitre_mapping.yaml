@@ -1,0 +1,16 @@
+command_execution:
+  technique_id: T1059.004
+  technique_name: Unix Shell
+  tactic: Execution
+systemd:
+  technique_id: T1543.002
+  technique_name: Systemd Service
+  tactic: Persistence
+cron:
+  technique_id: T1053.003
+  technique_name: Cron
+  tactic: Persistence
+ld_preload:
+  technique_id: T1574.006
+  technique_name: Dynamic Linker Hijacking
+  tactic: Persistence

@@ -1,0 +1,12 @@
+kursak for Debian
+----------------
+
+This package was built using standard Debian packaging practices with
+pybuild for PEP 517 compatibility.
+
+To run the application:
+  $ kursak --help
+
+Configuration is handled dynamically via CLI options and environment variables.
+
+ -- Kursak Team <maintainer@kursak.dev>  Wed, 29 Apr 2026 17:11:43 +0300

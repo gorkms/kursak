@@ -1,0 +1,14 @@
+kursak (0.2.1-1) unstable; urgency=medium
+
+  * Hardened release candidate.
+  * Fix IOC extraction for raw string list input.
+  * Tune false-positive scoring for benign Linux system binaries.
+  * Add release smoke-test and release-check scripts.
+
+ -- Kursak Team <maintainer@kursak.dev>  Wed, 29 Apr 2026 17:45:00 +0300
+
+kursak (0.2.0-1) unstable; urgency=medium
+
+  * Initial release.
+
+ -- Kursak Team <maintainer@kursak.dev>  Wed, 29 Apr 2026 17:11:43 +0300

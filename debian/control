@@ -1,0 +1,22 @@
+Source: kursak
+Section: utils
+Priority: optional
+Maintainer: Kursak Team <maintainer@kursak.dev>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               python3-all,
+               pybuild-plugin-pyproject,
+               python3-hatchling
+Standards-Version: 4.6.2
+Homepage: https://github.com/kursak/kursak
+Vcs-Browser: https://github.com/kursak/kursak
+Vcs-Git: https://github.com/kursak/kursak.git
+
+Package: kursak
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}
+Description: Linux malware triage and CTI CLI tool
+ Kursak is a specialized Command Line Interface (CLI) application 
+ designed for Linux malware triage and Cyber Threat Intelligence (CTI).
+ It provides rapid analysis, extraction of Indicators of Compromise (IoCs),
+ and comprehensive reporting capabilities.
