@@ -8,53 +8,53 @@ Codename: stable
 Architectures: all amd64
 Components: main
 Description: Official Debian APT Repository for Kursak Linux Malware Triage & CTI CLI Tool
-Date: Tue, 04 Aug 2026 11:51:13 +0000
-Date: Tue, 04 Aug 2026 11:51:13 +0000
+Date: Tue, 04 Aug 2026 11:57:38 +0000
+Date: Tue, 04 Aug 2026 11:57:38 +0000
 MD5Sum:
- d99f89af3f1b446fbdde3b924117cba7              297 Release
- 08da5957769494bb6de060106ba1ab2d              996 main/binary-all/Packages
- 02607f3615b0a20af08797275ec40600              655 main/binary-all/Packages.gz
- dc353f9284825c60d3a3dbef0c3286cd              736 main/binary-all/Packages.xz
- 08da5957769494bb6de060106ba1ab2d              996 main/binary-amd64/Packages
- 02607f3615b0a20af08797275ec40600              655 main/binary-amd64/Packages.gz
- dc353f9284825c60d3a3dbef0c3286cd              736 main/binary-amd64/Packages.xz
+ 393c5b1c15bb3384effabf1433240ffa              297 Release
+ 2667c5b5169549a33205c95267b78ab3              996 main/binary-all/Packages
+ 4877d8ec0dcea5cefa8c8cb8e9f9b074              658 main/binary-all/Packages.gz
+ 74a7a043b2c314ec56b30737249cf974              732 main/binary-all/Packages.xz
+ 2667c5b5169549a33205c95267b78ab3              996 main/binary-amd64/Packages
+ 4877d8ec0dcea5cefa8c8cb8e9f9b074              658 main/binary-amd64/Packages.gz
+ 74a7a043b2c314ec56b30737249cf974              732 main/binary-amd64/Packages.xz
 SHA1:
- 2828dce7320999e337ad4aec6163074ac8a75345              297 Release
- b9a89f0a3e9da14acf096056da64f60041dbac8d              996 main/binary-all/Packages
- 21dfb2a36a6a8f8acbc03489c6f983c325a7e741              655 main/binary-all/Packages.gz
- 9c7d7388c4bace521acaf884be5c6fdd3dd269ab              736 main/binary-all/Packages.xz
- b9a89f0a3e9da14acf096056da64f60041dbac8d              996 main/binary-amd64/Packages
- 21dfb2a36a6a8f8acbc03489c6f983c325a7e741              655 main/binary-amd64/Packages.gz
- 9c7d7388c4bace521acaf884be5c6fdd3dd269ab              736 main/binary-amd64/Packages.xz
+ 2ee41b6d87e7edfdf13ae309295c59324aad826a              297 Release
+ 7da73fa10bd62516b23b3136fe61f9ab9fd3790e              996 main/binary-all/Packages
+ 8b7cfc5b8c2f3e97ccfc957b2a9974c7c3c715d0              658 main/binary-all/Packages.gz
+ 26093ac5c3247b996b2b39a2f7f5df27408b0b79              732 main/binary-all/Packages.xz
+ 7da73fa10bd62516b23b3136fe61f9ab9fd3790e              996 main/binary-amd64/Packages
+ 8b7cfc5b8c2f3e97ccfc957b2a9974c7c3c715d0              658 main/binary-amd64/Packages.gz
+ 26093ac5c3247b996b2b39a2f7f5df27408b0b79              732 main/binary-amd64/Packages.xz
 SHA256:
- a4a75528f7c48187594f6ce6e3571cd9af72df1e72961a710db70d68530a94a4              297 Release
- 406be18b1dfc829a295d163fa3c21ef8650a1a87f491146742a76f187d7a0a7e              996 main/binary-all/Packages
- 8ee084ad2a88c8699c4f15a6681fb071a1862f81cd5607a8e73b489f5df03b15              655 main/binary-all/Packages.gz
- 7f5e7dca4fc0838e714e42979141d775154e23486c61829878f569813c94c971              736 main/binary-all/Packages.xz
- 406be18b1dfc829a295d163fa3c21ef8650a1a87f491146742a76f187d7a0a7e              996 main/binary-amd64/Packages
- 8ee084ad2a88c8699c4f15a6681fb071a1862f81cd5607a8e73b489f5df03b15              655 main/binary-amd64/Packages.gz
- 7f5e7dca4fc0838e714e42979141d775154e23486c61829878f569813c94c971              736 main/binary-amd64/Packages.xz
+ f90f6b0ca5eaf0373fd383504f66a382bbc9d99892310ad0365bd16d06f2c3e0              297 Release
+ 9e338e80dc694c54892894deb256629f4ffa3d94ecd1f238f7918f2a5b814a13              996 main/binary-all/Packages
+ b6201b09c9ef0f68300a012fa89b39c4796653694bb357b25bd484c65ed16eed              658 main/binary-all/Packages.gz
+ 4ba69da8c99a22c09dd282e4320fa78732e6a218dcbb12050313f74bf0893147              732 main/binary-all/Packages.xz
+ 9e338e80dc694c54892894deb256629f4ffa3d94ecd1f238f7918f2a5b814a13              996 main/binary-amd64/Packages
+ b6201b09c9ef0f68300a012fa89b39c4796653694bb357b25bd484c65ed16eed              658 main/binary-amd64/Packages.gz
+ 4ba69da8c99a22c09dd282e4320fa78732e6a218dcbb12050313f74bf0893147              732 main/binary-amd64/Packages.xz
 SHA512:
- 0b2bdfca82a8daf787ba3805023ec53ed320c0dba679eff5383711ff2de615e24707d93ff49ec526e94a25f3120c658b2e37f22d40a80193ad49a10f81c83396              297 Release
- 71d54f17ed4a449a76d0d4bc931c57fabf549a00a0f028d4fc8b05ec77900acf31131469318fc76e06ae1e10f3a2d61307f37aefd44ea59e4fba5db6d3c339bb              996 main/binary-all/Packages
- 131c72e68a90fe558df587cf6a42fae8df047b55fd5094a1ef1be8a5b0b053c6a7e170ffea97dcd5036b2869c102660e59f7bb71538f781d7decb8ad1efa22fb              655 main/binary-all/Packages.gz
- 188c00f262defad2a0dc9facbade391ca897be319c61ea550c2de3d7c200cc42c2dad92dddd1c14a42b954894817843c3f56cff06355da903c5e2607aa720d4d              736 main/binary-all/Packages.xz
- 71d54f17ed4a449a76d0d4bc931c57fabf549a00a0f028d4fc8b05ec77900acf31131469318fc76e06ae1e10f3a2d61307f37aefd44ea59e4fba5db6d3c339bb              996 main/binary-amd64/Packages
- 131c72e68a90fe558df587cf6a42fae8df047b55fd5094a1ef1be8a5b0b053c6a7e170ffea97dcd5036b2869c102660e59f7bb71538f781d7decb8ad1efa22fb              655 main/binary-amd64/Packages.gz
- 188c00f262defad2a0dc9facbade391ca897be319c61ea550c2de3d7c200cc42c2dad92dddd1c14a42b954894817843c3f56cff06355da903c5e2607aa720d4d              736 main/binary-amd64/Packages.xz
+ 970a0fd9697b138eb68849c6338b3c3706cf9fc8a6c6a1e6a2e8386386d4c924b164423e0f1b91a7feaca606855546e7cd8fb7341d9ca8c8d8464d6a558a17c2              297 Release
+ ec0561d081861a10505327f8e02ed11e99e6fb85f71ea277696c84ba3315cf517022451e43913b5dc8e0dd4cb7f6b379dd236945e6c10604f454eae12a12d2a9              996 main/binary-all/Packages
+ cf4d25e29763599302fc7b5d732018e2659795c87ebcaaee1e11bc071b9f126ce51fbd02871ad3779ea7116252b4097f214d1f3560738e0885abf6055ca798ca              658 main/binary-all/Packages.gz
+ d48639f1b8a346144edd7f04ffeb8645211f227744c4363796b43653d87c1d27443611d8581fad98ba9c0476bf5bb3168aad4bbddbbb3bf5738e1f7ab6eacf6d              732 main/binary-all/Packages.xz
+ ec0561d081861a10505327f8e02ed11e99e6fb85f71ea277696c84ba3315cf517022451e43913b5dc8e0dd4cb7f6b379dd236945e6c10604f454eae12a12d2a9              996 main/binary-amd64/Packages
+ cf4d25e29763599302fc7b5d732018e2659795c87ebcaaee1e11bc071b9f126ce51fbd02871ad3779ea7116252b4097f214d1f3560738e0885abf6055ca798ca              658 main/binary-amd64/Packages.gz
+ d48639f1b8a346144edd7f04ffeb8645211f227744c4363796b43653d87c1d27443611d8581fad98ba9c0476bf5bb3168aad4bbddbbb3bf5738e1f7ab6eacf6d              732 main/binary-amd64/Packages.xz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEE+6rOOqAiTZbC43V/ND/quL3UZkYFAmpx0jEACgkQND/quL3U
-ZkZxABAAqaz4EY+1dRBWhKtUArj6A/O9Q8jhlK5n6z5KVB4xTESfsTMr6EQfKqF9
-4pgYW2mlzv5rgl2qQyd+G/Jw3ocozPMKdHq/kWWDlYjsMSl85xzMxqSbNPgBVBjC
-ytkQicrABbNRmtOcxQSxWWxrdHcnTq9oiIuh/83DHbuQdaxdYh2ApEqTuOdMmIw8
-DOyuPzGbsYmZ7daBiJPRLamMAvp7n+/J6ORN94qICphg9D/wYb/Z5Xes3hSJ5++N
-eUCcTUGFqnIicd6wGJ2xOZgRXQSIebrE9jrHkv+55PhWvrX+1JR5Zywgp9Bhhn7s
-kIisgVEvj7Cfap0ACF1TR+4IH5NaNe4iF6LZ+mipd8qpUJf+3skrvNOlFqgXq2fY
-m1/K91OBe98yTMWygQ+eEIGg5w3hY9UWM47MpdMT2BxMHZ+BLos9gGX/8djwjfN/
-QtKHLPbLrOcPDXY4uQC7sRwdyhMZxtsaBJodb4FaUN1Sg8lSnfEOXumNh6kDiYk1
-y3/NqQvao31KhDE2eLNX3vzC1Fsa9d0zxTxWkccicX5GtpkFvNzQ05WSRHjSD7xT
-cNGXc3yVIfKLU5yVE+3+KrlA0kmq+PqPLe+Gh05QKaJK9hd8TzJnDv+nWRGR4rzq
-AOj/kDg+ZhTgvqZ2RALsbzd3Kka+kWctiw1SdqcZ7JnLzVyvwE0=
-=ePS/
+iQIzBAEBCgAdFiEEmsnccypI/vs7EOooFrhIQI3r8fUFAmpx07IACgkQFrhIQI3r
+8fWq4A//R8ysc9pCiiFxtUKo5qDH2WoxrbJbTgmqjikbOFPR3YXKlhb+qo4XoJ3O
+Ng5/YELzuXLZClq6nyjKRh+yhF1CZ7yBIPYuOSI6vH6JK5ltdf5o6aS5NuO7Iy0b
+9FTaYHxjbA0yPKWoyrlrXEGQGkg4R9Vakku5/yjbmkZ6Q/wHq4veji542acuBBLj
+t3HE3wcXHO1WTRzdxbPs1Fo18MZ3nBm3pVZNnfugYjS8PIP6oAM2p4ijAgcetYVg
+OrYX0quGSwy8AhF4y637Hb5FxIAgcME9z/gPyBOcPc9yZpMiaODhU/o3WB5n2NBh
+qVh6NrY7q6E4e5vcFACax88vKKF0Zt+uuWJJOy0XbslGoMv9nMZF2D4nU9j5SaDJ
+7fC5AtBBqvE8hLqllpT2dA4i1UK6FW/dFbsEoeFrTmwpjMMqZ1Cvf/bGK+PMIyqt
+PH6e8MDtIuV2NuBJVrTenSsYAsxgsmPtu9dsHU6LHaxQqURiDoGHHtVRq09rU3z+
+i/5KXqHM/yS4pD+oEWOIwT4Hvqy7yVyvkz8r1IBw5BcK7iqN/3YzJux5lEyEQ/nF
+5aI31gGU8Ufkt1Psa5kSWhMtbwqOnmrN0pCeuqWzetw8r9pP7O6wSv/HiFB1tcGY
+HQLJB1SyYlH++EaJUgiiGKFzITDWSawD2r/kwRQYKigF5ayO5CQ=
+=vJds
 -----END PGP SIGNATURE-----
