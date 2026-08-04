@@ -54,19 +54,15 @@ jobs:
             KEY_ID=$(gpg --list-secret-keys --keyid-format LONG | grep sec | head -n1 | awk '{print $2}' | cut -d'/' -f2)
             echo "GPG_KEY_ID=$KEY_ID" >> $GITHUB_ENV
           else
-            echo "No GPG_PRIVATE_KEY secret found. Generating temporary release key for CI..."
-            cat << 'KEYSPEC_EOF' > gpg-gen-key-spec
-            Key-Type: RSA
-            Key-Length: 4096
-            Subkey-Type: RSA
-            Subkey-Length: 4096
-            Name-Real: Kursak Repository Signer
-            Name-Email: maintainer@kursak.dev
-            Expire-Date: 0
-            %no-protection
-            %commit
-            KEYSPEC_EOF
-            sed -i 's/^[ \t]*//' gpg-gen-key-spec
+            echo "Key-Type: RSA" > gpg-gen-key-spec
+            echo "Key-Length: 4096" >> gpg-gen-key-spec
+            echo "Subkey-Type: RSA" >> gpg-gen-key-spec
+            echo "Subkey-Length: 4096" >> gpg-gen-key-spec
+            echo "Name-Real: Kursak Repository Signer" >> gpg-gen-key-spec
+            echo "Name-Email: maintainer@kursak.dev" >> gpg-gen-key-spec
+            echo "Expire-Date: 0" >> gpg-gen-key-spec
+            echo "%no-protection" >> gpg-gen-key-spec
+            echo "%commit" >> gpg-gen-key-spec
             gpg --batch --generate-key gpg-gen-key-spec
             KEY_ID=$(gpg --list-secret-keys --keyid-format LONG | grep sec | head -n1 | awk '{print $2}' | cut -d'/' -f2)
             echo "GPG_KEY_ID=$KEY_ID" >> $GITHUB_ENV
