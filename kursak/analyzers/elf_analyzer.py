@@ -164,8 +164,13 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
                 suspicious.append(sym)
                 imported.append(sym.symbol)
     # Deduplicate preserving first seen
-    seen = set()
-    suspicious = [x for x in suspicious if not (x.symbol in seen or seen.add(x.symbol))]
+    seen: set[str] = set()
+    dedup_suspicious = []
+    for x in suspicious:
+        if x.symbol not in seen:
+            seen.add(x.symbol)
+            dedup_suspicious.append(x)
+    suspicious = dedup_suspicious
     imported_symbols = sorted(set(imported))
 
     names_set = set(names)

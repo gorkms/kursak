@@ -8,6 +8,7 @@ from kursak.models.schemas import (
     ELFAnalysisResult,
     FileMetadata,
     HashResult,
+    IOCEntry,
     IOCResult,
     MitreMappingResult,
     RiskFactor,
@@ -119,7 +120,7 @@ class RiskScorer:
             for item in strings_res.shell_commands[:5]:
                 self.add("suspicious_shell_commands", item, "strings", 0.7)
 
-        external = []
+        external: list[IOCEntry] = []
         if ioc_res:
             external = [
                 i for i in ioc_res.indicators
@@ -127,8 +128,8 @@ class RiskScorer:
                 and not i.is_private
                 and i.severity not in (Severity.INFO, Severity.LOW)
             ]
-            for item in external[:3]:
-                self.add("suspicious_network_iocs", item.raw_value, "ioc_extractor", 0.75)
+            for ioc_entry in external[:3]:
+                self.add("suspicious_network_iocs", ioc_entry.raw_value, "ioc_extractor", 0.75)
 
         if elf_res and strings_res:
             cats = {s.category for s in elf_res.suspicious_symbols}
@@ -154,9 +155,9 @@ class RiskScorer:
             for tech in mitre_results.techniques[:5]:
                 self.add("mitre_mapping", f"{tech.technique_id} {tech.technique_name}", "mitre_mapper", tech.confidence)
         if cti_results:
-            for item in cti_results:
-                if (item.malicious or 0) > 0 or (item.suspicious or 0) > 0:
-                    self.add("known_malicious_cti", f"{item.provider} flagged {item.indicator}", "cti_enrichment", 0.9)
+            for cti_item in cti_results:
+                if (cti_item.malicious or 0) > 0 or (cti_item.suspicious or 0) > 0:
+                    self.add("known_malicious_cti", f"{cti_item.provider} flagged {cti_item.indicator}", "cti_enrichment", 0.9)
 
         score = min(100, sum(f.points for f in self.factors))
         verdict = Verdict.LOW if score < 25 else Verdict.MEDIUM if score < 50 else Verdict.HIGH if score < 75 else Verdict.CRITICAL

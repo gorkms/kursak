@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import json
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -17,7 +16,7 @@ from rich.table import Table
 from kursak import __version__
 from kursak.analyzers.elf_analyzer import analyze_elf
 from kursak.config import load_settings
-from kursak.core.exceptions import EmptyFileError, KursakError, UnsupportedFormatError
+from kursak.core.exceptions import KursakError
 from kursak.core.file_identifier import identify_file
 from kursak.core.hashing import compute_hashes
 from kursak.core.risk_score import compute_risk_score
@@ -124,7 +123,7 @@ def analyze(
         report_obj = AnalysisReport(
             report_id=str(uuid.uuid4()),
             tool_version=__version__,
-            analyzed_at=datetime.now(timezone.utc),
+            analyzed_at=datetime.now(UTC),
             analysis_duration_ms=(time.time() - start) * 1000,
             file_metadata=meta,
             hashes=hashes,

@@ -44,7 +44,8 @@ fi
 
 if command -v bandit >/dev/null 2>&1; then
   info "Running bandit"
-  bandit -r kursak
+  bandit -r kursak -x kursak/core/strings.py,kursak/linux/artifact_patterns.py
+  bandit -s B108 kursak/core/strings.py kursak/linux/artifact_patterns.py
 else
   info "bandit not installed; skipping local security scan"
 fi

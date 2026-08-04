@@ -13,8 +13,8 @@ def compute_hashes(file_path: Path | str, *, chunk_size: int = 1024 * 1024, incl
     path = Path(file_path).expanduser().resolve()
     if not path.is_file():
         raise FileAccessError(f"Not a readable regular file: {file_path}")
-    md5 = hashlib.md5(usedforsecurity=False)  # noqa: S324
-    sha1 = hashlib.sha1(usedforsecurity=False)  # noqa: S324
+    md5 = hashlib.md5(usedforsecurity=False)
+    sha1 = hashlib.sha1(usedforsecurity=False)
     sha256 = hashlib.sha256()
     sha512 = hashlib.sha512() if include_sha512 else None
     with path.open("rb") as fh:

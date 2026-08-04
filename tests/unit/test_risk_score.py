@@ -1,9 +1,11 @@
 """Tests for kursak.core.risk_score — deterministic risk scoring."""
 
-import pytest
 
-from kursak.core.risk_score import compute_risk_score, RiskScorer
+from kursak.core.risk_score import RiskScorer, compute_risk_score
 from kursak.models.schemas import (
+    CapaCapability,
+    CapaCapabilityResult,
+    CTIEnrichmentResult,
     ELFAnalysisResult,
     IOCEntry,
     IOCResult,
@@ -17,9 +19,6 @@ from kursak.models.schemas import (
     Verdict,
     YaraMatch,
     YaraMatchResult,
-    CapaCapability,
-    CapaCapabilityResult,
-    CTIEnrichmentResult,
 )
 
 

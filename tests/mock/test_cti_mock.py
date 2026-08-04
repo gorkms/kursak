@@ -1,11 +1,11 @@
 """Mock tests for CTI enrichment — no external API calls."""
 
 from kursak.config import reset_settings
-from kursak.cti.cti_enrichment import CTIEnricher
-from kursak.cti.virustotal import disabled_result as vt_disabled
 from kursak.cti.abuseipdb import disabled_result as abuse_disabled
-from kursak.cti.urlhaus import disabled_result as urlhaus_disabled
+from kursak.cti.cti_enrichment import CTIEnricher
 from kursak.cti.malwarebazaar import disabled_result as bazaar_disabled
+from kursak.cti.urlhaus import disabled_result as urlhaus_disabled
+from kursak.cti.virustotal import disabled_result as vt_disabled
 from kursak.models.schemas import HashResult, IOCResult
 
 

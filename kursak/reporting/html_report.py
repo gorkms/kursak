@@ -9,6 +9,7 @@ from kursak.models.schemas import AnalysisReport
 from kursak.reporting.json_report import safe_report_name
 from kursak.reporting.markdown_report import MarkdownReportGenerator
 
+
 class HtmlReportGenerator:
     def __init__(self, output_dir: Path | str = "reports") -> None:
         self.output_dir = Path(output_dir)

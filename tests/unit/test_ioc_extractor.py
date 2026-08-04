@@ -1,6 +1,5 @@
 """Tests for kursak.ioc.extractor — IOC extraction and classification."""
 
-import pytest
 
 from kursak.ioc.extractor import IOCExtractor
 from kursak.models.schemas import (

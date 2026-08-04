@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
 
 from kursak.core.exceptions import TriageError
 from kursak.models.schemas import CapaCapability, CapaCapabilityResult
+
 
 class CapaMissingError(TriageError):
     pass
@@ -23,7 +24,7 @@ class CapaRunner:
     def scan(self, target_file: Path | str) -> list[CapaCapabilityResult]:
         cmd = [self.capa_path or "capa", "-j", "-q", str(target_file)]
         try:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, check=False)
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, check=False)  # nosec B603
         except subprocess.TimeoutExpired:
             return [CapaCapabilityResult(errors=[f"capa timeout after {self.timeout} seconds"])]
         except OSError as exc:

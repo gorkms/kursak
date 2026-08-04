@@ -6,9 +6,8 @@ SIEM/SOAR tools, or rendered into Markdown/HTML without module-specific hacks.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -249,7 +248,7 @@ class RiskScoreResult(BaseModel):
 class AnalysisReport(BaseModel):
     report_id: str
     tool_version: str
-    analyzed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    analyzed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     analysis_duration_ms: float = 0.0
     file_metadata: FileMetadata
     hashes: HashResult

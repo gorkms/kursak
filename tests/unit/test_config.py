@@ -1,9 +1,7 @@
 """Tests for kursak.config — configuration management."""
 
-import os
 
 import pytest
-
 from kursak.config import Settings, load_settings, reset_settings
 
 

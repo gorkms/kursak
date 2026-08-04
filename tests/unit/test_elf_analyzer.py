@@ -3,8 +3,7 @@
 from pathlib import Path
 
 import pytest
-
-from kursak.analyzers.elf_analyzer import analyze_elf, _entropy
+from kursak.analyzers.elf_analyzer import _entropy, analyze_elf
 from kursak.core.exceptions import UnsupportedFormatError
 
 

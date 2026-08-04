@@ -1,6 +1,6 @@
 """Tests for kursak.ioc.normalizer — URL and domain normalization."""
 
-from kursak.ioc.normalizer import normalize_url, normalize_domain
+from kursak.ioc.normalizer import normalize_domain, normalize_url
 
 
 class TestNormalizeUrl:

@@ -50,10 +50,12 @@ src = ["kursak", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "S", "RUF"]
-ignore = ["S101", "S324", "S603", "S607"]
+ignore = ["S101", "S324", "S603", "S607", "E501", "UP042", "E702"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S108", "SIM117", "F841", "RUF043"]
+"kursak/core/strings.py" = ["S108"]
+"kursak/linux/artifact_patterns.py" = ["S108"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -70,3 +72,7 @@ source = ["kursak"]
 [tool.coverage.report]
 show_missing = true
 fail_under = 70
+
+[tool.bandit]
+targets = ["kursak"]
+

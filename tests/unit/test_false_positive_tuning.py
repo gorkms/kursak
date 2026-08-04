@@ -1,15 +1,15 @@
 """Enhanced false-positive detection tests."""
 
+from kursak.core.risk_score import compute_risk_score
 from kursak.core.strings import is_valid_linux_path
 from kursak.ioc.extractor import IOCExtractor
 from kursak.models.schemas import (
     ELFAnalysisResult,
     IOCResult,
+    Severity,
     StringExtractionResult,
     SuspiciousSymbol,
-    Severity,
 )
-from kursak.core.risk_score import compute_risk_score
 
 
 class TestPathFalsePositives:

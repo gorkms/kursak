@@ -2,10 +2,8 @@
 
 from pathlib import Path
 
-import pytest
-from typer.testing import CliRunner
-
 from kursak.cli import app
+from typer.testing import CliRunner
 
 runner = CliRunner()
 

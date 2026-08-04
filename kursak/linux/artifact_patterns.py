@@ -10,7 +10,7 @@ ARTIFACT_PATTERNS = {
 }
 
 def match_linux_artifacts(strings: list[str]) -> dict[str, list[str]]:
-    out = {k: [] for k in ARTIFACT_PATTERNS}
+    out: dict[str, list[str]] = {k: [] for k in ARTIFACT_PATTERNS}
     for s in strings:
         lower = s.lower()
         for category, patterns in ARTIFACT_PATTERNS.items():

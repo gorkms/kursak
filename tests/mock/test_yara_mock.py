@@ -1,12 +1,10 @@
 """Mock tests for YARA scanner — no yara-python dependency needed."""
 
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-import sys
 
 import pytest
-
-from kursak.core.exceptions import TriageError
 
 
 class TestYaraMissing:
@@ -49,9 +47,10 @@ class TestYaraWithMock:
         empty_dir = tmp_path / "empty_rules"
         empty_dir.mkdir()
         with patch.dict(sys.modules, {"yara": mock_yara_module}):
-            from kursak.detection import yara_scanner
             # Force reimport to pick up mock
             import importlib
+
+            from kursak.detection import yara_scanner
             importlib.reload(yara_scanner)
             scanner = yara_scanner.YaraScanner(empty_dir)
             target = tmp_path / "target.bin"
@@ -70,8 +69,9 @@ class TestYaraWithMock:
         mock_yara_module.compile.return_value.match.return_value = [mock_match]
 
         with patch.dict(sys.modules, {"yara": mock_yara_module}):
-            from kursak.detection import yara_scanner
             import importlib
+
+            from kursak.detection import yara_scanner
             importlib.reload(yara_scanner)
             scanner = yara_scanner.YaraScanner(yara_rule_dir)
             target = tmp_path / "target.bin"

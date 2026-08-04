@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from kursak.models.schemas import AnalysisReport
+
 
 def safe_report_name(report: AnalysisReport, ext: str) -> str:
     sha = report.hashes.sha256[:12]

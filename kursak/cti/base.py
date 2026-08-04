@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+
 from kursak.models.schemas import CTIEnrichmentResult
+
 
 class CTIProvider(ABC):
     name: str

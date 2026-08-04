@@ -8,6 +8,7 @@ from pathlib import Path
 from kursak.models.schemas import AnalysisReport
 from kursak.storage.database import get_db_connection, run_migrations
 
+
 @dataclass
 class HistorySummary:
     run_id: str

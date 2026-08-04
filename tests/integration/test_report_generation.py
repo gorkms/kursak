@@ -3,12 +3,12 @@
 from pathlib import Path
 
 import pytest
-
-from tests.conftest import _make_analysis_report
 from kursak.models.schemas import RiskScoreResult, Verdict
+from kursak.reporting.html_report import HtmlReportGenerator
 from kursak.reporting.json_report import JsonReportGenerator, safe_report_name
 from kursak.reporting.markdown_report import MarkdownReportGenerator
-from kursak.reporting.html_report import HtmlReportGenerator
+
+from tests.conftest import _make_analysis_report
 
 
 @pytest.fixture()

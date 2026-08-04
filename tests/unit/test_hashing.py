@@ -4,9 +4,8 @@ import hashlib
 from pathlib import Path
 
 import pytest
-
-from kursak.core.hashing import compute_hashes
 from kursak.core.exceptions import FileAccessError
+from kursak.core.hashing import compute_hashes
 
 
 class TestComputeHashes:

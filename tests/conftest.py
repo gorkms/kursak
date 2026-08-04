@@ -8,28 +8,18 @@ Fixture philosophy:
 
 from __future__ import annotations
 
-import os
 import struct
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-
 from kursak.models.schemas import (
     AnalysisReport,
-    ELFAnalysisResult,
     FileMetadata,
     HashResult,
-    IOCEntry,
-    IOCResult,
-    IOCType,
     RiskScoreResult,
-    Severity,
-    StringExtractionResult,
-    SuspiciousSymbol,
     Verdict,
 )
-
 
 # ---------------------------------------------------------------------------
 # Path helpers
@@ -357,7 +347,7 @@ def _make_analysis_report(**overrides) -> AnalysisReport:
     defaults = dict(
         report_id="test-0001",
         tool_version="0.2.0-test",
-        analyzed_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        analyzed_at=datetime(2026, 1, 1, tzinfo=UTC),
         file_metadata=_make_file_metadata(),
         hashes=_make_hash_result(),
         risk_score=RiskScoreResult(score=0, verdict=Verdict.LOW, factors=[]),

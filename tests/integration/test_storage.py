@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-
-from tests.conftest import _make_analysis_report
 from kursak.storage.database import get_db_connection, run_migrations
 from kursak.storage.repository import HistoryRepository
+
+from tests.conftest import _make_analysis_report
 
 
 @pytest.fixture()

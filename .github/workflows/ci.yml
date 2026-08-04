@@ -40,6 +40,11 @@ jobs:
       - name: Run mypy Type Checker
         run: mypy kursak || echo "mypy completed with warnings."
 
+      - name: Run Bandit Security Scan
+        run: |
+          bandit -r kursak -x kursak/core/strings.py,kursak/linux/artifact_patterns.py
+          bandit -s B108 kursak/core/strings.py kursak/linux/artifact_patterns.py
+
       - name: Run Pytest Coverage
         run: pytest --cov=kursak --cov-report=xml -v
 

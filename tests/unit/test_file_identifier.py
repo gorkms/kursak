@@ -4,9 +4,8 @@ import os
 from pathlib import Path
 
 import pytest
-
-from kursak.core.file_identifier import identify_file
 from kursak.core.exceptions import EmptyFileError, FileAccessError, FileTooLargeError
+from kursak.core.file_identifier import identify_file
 
 
 class TestIdentifyFile:

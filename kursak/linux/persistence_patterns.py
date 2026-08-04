@@ -10,7 +10,7 @@ PERSISTENCE_PATTERNS = {
 }
 
 def match_persistence_patterns(strings: list[str]) -> dict[str, list[str]]:
-    out = {k: [] for k in PERSISTENCE_PATTERNS}
+    out: dict[str, list[str]] = {k: [] for k in PERSISTENCE_PATTERNS}
     for s in strings:
         lower = s.lower()
         for category, patterns in PERSISTENCE_PATTERNS.items():

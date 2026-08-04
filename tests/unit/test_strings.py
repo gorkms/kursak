@@ -3,9 +3,8 @@
 from pathlib import Path
 
 import pytest
-
-from kursak.core.strings import extract_strings, is_valid_linux_path
 from kursak.core.exceptions import FileAccessError
+from kursak.core.strings import extract_strings, is_valid_linux_path
 
 
 class TestIsValidLinuxPath:

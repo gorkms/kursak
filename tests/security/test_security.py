@@ -4,9 +4,8 @@ import os
 from pathlib import Path
 
 import pytest
-
-from kursak.core.file_identifier import identify_file
 from kursak.core.exceptions import FileAccessError
+from kursak.core.file_identifier import identify_file
 
 
 class TestPathTraversal:
@@ -47,6 +46,7 @@ class TestSecretRedaction:
 
     def test_json_formatter_redacts(self):
         import logging
+
         from kursak.utils.logger import JsonFormatter
 
         fmt = JsonFormatter()

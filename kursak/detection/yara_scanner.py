@@ -9,6 +9,7 @@ from typing import Any
 from kursak.core.exceptions import TriageError
 from kursak.models.schemas import Severity, YaraMatch, YaraMatchResult, YaraStringMatch
 
+
 class YaraMissingError(TriageError):
     pass
 
