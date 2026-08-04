@@ -32,13 +32,17 @@ jobs:
           python -m pip install --upgrade pip build wheel hatchling
           pip install -e ".[dev]"
           sudo apt-get update
-          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build
+          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build lintian
 
       - name: Build Debian Package
         run: |
           dpkg-buildpackage -us -uc -b
           mkdir -p dist/deb
           cp ../kursak_*.deb dist/deb/
+
+      - name: Run Lintian Package Quality Audit
+        run: |
+          lintian --no-tag-display-limit dist/deb/*.deb || true
 
       - name: Upload Debian Package Artifact
         uses: actions/upload-artifact@v4

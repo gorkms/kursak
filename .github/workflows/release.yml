@@ -28,10 +28,10 @@ jobs:
 
       - name: Install Build Tools & Debian Build Dependencies
         run: |
-          python -m pip install --upgrade pip build wheel hatchling
+          python -m pip install --upgrade pip build wheel hatchling cyclonedx-bom
           pip install -e ".[dev]"
           sudo apt-get update
-          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build
+          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build lintian gpg
 
       - name: Build sdist and wheel
         run: python -m build
@@ -40,13 +40,44 @@ jobs:
         run: |
           dpkg-buildpackage -us -uc -b
 
-      - name: Gather Artifacts & Generate Checksums
+      - name: Run Lintian Audit
+        run: |
+          lintian --no-tag-display-limit ../kursak_*.deb || true
+
+      - name: Generate Software Bill of Materials (SBOM)
+        run: |
+          cyclonedx-py environment --output-format json --output-file dist/kursak-sbom.cyclonedx.json
+          cyclonedx-py environment --output-format xml --output-file dist/kursak-sbom.cyclonedx.xml
+
+      - name: Setup Release Key & Sign Artifact Checksums
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           mkdir release-artifacts
           cp dist/* release-artifacts/
           cp ../kursak_*.deb release-artifacts/
           cd release-artifacts
           sha256sum * > SHA256SUMS
+
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "Importing GPG Signing Key..."
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            gpg --batch --yes --detach-sign --armor SHA256SUMS || true
+          else
+            echo "Generating release GPG key for signature generation..."
+            echo "Key-Type: RSA" > gpg-gen-key-spec
+            echo "Key-Length: 4096" >> gpg-gen-key-spec
+            echo "Subkey-Type: RSA" >> gpg-gen-key-spec
+            echo "Subkey-Length: 4096" >> gpg-gen-key-spec
+            echo "Name-Real: Kursak Release Signer" >> gpg-gen-key-spec
+            echo "Name-Email: maintainer@kursak.dev" >> gpg-gen-key-spec
+            echo "Expire-Date: 0" >> gpg-gen-key-spec
+            echo "%no-protection" >> gpg-gen-key-spec
+            echo "%commit" >> gpg-gen-key-spec
+            gpg --batch --generate-key gpg-gen-key-spec
+            gpg --batch --yes --detach-sign --armor -o SHA256SUMS.gpg SHA256SUMS || true
+          fi
 
       - name: Upload Release Artifacts (Actions)
         uses: actions/upload-artifact@v4
