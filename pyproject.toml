@@ -8,15 +8,19 @@ version = "0.2.1"
 description = "Linux-focused defensive malware triage, CTI and DFIR CLI tool"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 authors = [{ name = "kursak contributors" }]
 keywords = ["linux", "malware", "triage", "cti", "dfir", "blue-team", "elf", "yara", "mitre-attack"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Information Technology",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Security",
   "Typing :: Typed"
 ]
@@ -31,6 +35,12 @@ dependencies = [
   "pyyaml>=6.0,<7"
 ]
 
+[project.urls]
+Homepage = "https://github.com/gorkms/kursak"
+Repository = "https://github.com/gorkms/kursak.git"
+"Bug Tracker" = "https://github.com/gorkms/kursak/issues"
+Documentation = "https://github.com/gorkms/kursak#readme"
+
 [project.optional-dependencies]
 yara = ["yara-python>=4.5"]
 capa = ["flare-capa>=7"]
@@ -44,7 +54,7 @@ kursak = "kursak.cli:app"
 packages = ["kursak"]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py310"
 line-length = 100
 src = ["kursak", "tests"]
 
@@ -58,7 +68,7 @@ ignore = ["S101", "S324", "S603", "S607", "E501", "UP042", "E702"]
 "kursak/linux/artifact_patterns.py" = ["S108"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.10"
 warn_unused_configs = true
 ignore_missing_imports = true
 

@@ -1,7 +1,7 @@
 """Tests for kursak.models.schemas — Pydantic data contract validation."""
 
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from kursak.models.schemas import (
     AnalysisReport,
@@ -46,7 +46,7 @@ class TestSchemaValidation:
         report = AnalysisReport(
             report_id="test-001",
             tool_version="0.2.0",
-            analyzed_at=datetime(2026, 1, 1, tzinfo=UTC),
+            analyzed_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
             file_metadata=FileMetadata(
                 file_name="test.bin",
                 file_path="/tmp/test.bin",

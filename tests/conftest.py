@@ -9,7 +9,7 @@ Fixture philosophy:
 from __future__ import annotations
 
 import struct
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -387,7 +387,7 @@ def _make_analysis_report(**overrides) -> AnalysisReport:
     defaults = dict(
         report_id="test-0001",
         tool_version="0.2.0-test",
-        analyzed_at=datetime(2026, 1, 1, tzinfo=UTC),
+        analyzed_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
         file_metadata=_make_file_metadata(),
         hashes=_make_hash_result(),
         risk_score=RiskScoreResult(score=0, verdict=Verdict.LOW, factors=[]),

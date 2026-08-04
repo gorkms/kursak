@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
@@ -167,7 +167,7 @@ def analyze(
         report_obj = AnalysisReport(
             report_id=str(uuid.uuid4()),
             tool_version=__version__,
-            analyzed_at=datetime.now(UTC),
+            analyzed_at=datetime.now(timezone.utc),
             analysis_duration_ms=(time.time() - start) * 1000,
             file_metadata=meta,
             hashes=hashes,
