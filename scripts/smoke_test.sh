@@ -7,8 +7,13 @@ export KURSAK_DB_PATH="${KURSAK_DB_PATH:-/tmp/kursak-smoke-history.db}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+PYTHON_CMD="${PYTHON:-python3}"
+if command -v python >/dev/null 2>&1; then
+  PYTHON_CMD="python"
+fi
+
 if [[ -f "kursak/cli.py" ]]; then
-  PYTHON_RUNNER=(python -m kursak.cli)
+  PYTHON_RUNNER=("$PYTHON_CMD" -m kursak.cli)
 elif command -v kursak >/dev/null 2>&1; then
   PYTHON_RUNNER=(kursak)
 else

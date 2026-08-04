@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-deb:
     name: "Build and Test .deb Package"
@@ -23,21 +30,21 @@ jobs:
       - name: Install Debian Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-all python3-stdeb dh-python fakeroot build-essential
+          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential
 
       - name: Build Debian Package
         run: |
-          # Use stdeb to generate the debian folder and build the package
-          python setup.py --command-packages=stdeb.command bdist_deb
+          dpkg-buildpackage -us -uc -b
+          mkdir -p dist/deb
+          cp ../kursak_*.deb dist/deb/
 
       - name: Upload Debian Package Artifact
         uses: actions/upload-artifact@v4
         with:
           name: kursak-debian-package
-          path: deb_dist/*.deb
+          path: dist/deb/*.deb
 
       - name: Test Installation (dpkg -i)
         run: |
-          sudo dpkg -i deb_dist/*.deb
-          # Test if the executable is available and works
+          sudo dpkg -i dist/deb/*.deb
           kursak version
