@@ -1,0 +1,27 @@
+name: Bug Report
+description: Create a report to help us improve Kursak
+title: "[BUG]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: How to trigger the issue. Include CLI command used.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment Info
+      description: OS version, Python version, Kursak version.
+      placeholder: "Linux 6.8, Python 3.12, Kursak 0.2.1"
+    validations:
+      required: true
