@@ -1,0 +1,21 @@
+Package: kursak
+Architecture: all
+Version: 0.2.1-1
+Priority: optional
+Section: utils
+Maintainer: Kursak Team <maintainer@kursak.dev>
+Installed-Size: 164
+Depends: python3-dotenv, python3-httpx, python3-jinja2, python3-pydantic, python3-rich, python3-typer, python3-yaml, python3:any
+Filename: pool/main/k/kursak/kursak_0.2.1-1_all.deb
+Size: 28442
+MD5sum: 82bc65fdae125d62efc662ee0f046435
+SHA1: d2f1ac24e7702c8d183f8c7c3a76b106fecbafb2
+SHA256: 2f69ab0e48ae4203d0818c71920c6e42300b50800d8199eccd8f2f48b479fc98
+SHA512: ec5b3dd89836d37717ad0af1b23566b4487843cc1e0c3ea4cb6b15723d1f9d49cb1ea0fef8deb610dca5e46ee93e91b68f4a780785d85bdbfca2bd3b34359bf9
+Homepage: https://github.com/kursak/kursak
+Description: Linux malware triage and CTI CLI tool
+ Kursak is a specialized Command Line Interface (CLI) application
+ designed for Linux malware triage and Cyber Threat Intelligence (CTI).
+ It provides rapid analysis, extraction of Indicators of Compromise (IoCs),
+ and comprehensive reporting capabilities.
+

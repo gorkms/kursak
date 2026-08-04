@@ -1,0 +1,41 @@
+Origin: Kursak Security
+Label: Kursak Linux Triage & CTI
+Suite: stable
+Codename: stable
+Architectures: all amd64
+Components: main
+Description: Official Debian APT Repository for Kursak Linux Malware Triage & CTI CLI Tool
+Date: Tue, 04 Aug 2026 10:45:20 +0000
+Date: Tue, 04 Aug 2026 10:45:20 +0000
+MD5Sum:
+ 21e9d03819b238998062bee520576524              297 Release
+ 97f9d86cfeaad51183e662062010b74c              996 main/binary-all/Packages
+ 2fe1802a4de64a3fb211d8a817bce3ed              656 main/binary-all/Packages.gz
+ 544f60b8d3bab95935ebf7507f0daa00              736 main/binary-all/Packages.xz
+ 97f9d86cfeaad51183e662062010b74c              996 main/binary-amd64/Packages
+ 2fe1802a4de64a3fb211d8a817bce3ed              656 main/binary-amd64/Packages.gz
+ 544f60b8d3bab95935ebf7507f0daa00              736 main/binary-amd64/Packages.xz
+SHA1:
+ 0a9e0ef1fd0706dbb03b0bfa4510abda532b364c              297 Release
+ 4dffc97d86ec2fc07eaca674f4fdada6501a54ff              996 main/binary-all/Packages
+ c1e6f19a5a13ba14f7eca0ced75e9d4cef61fa3a              656 main/binary-all/Packages.gz
+ 7ee848601ba3b6e3002b38627f02621e917774da              736 main/binary-all/Packages.xz
+ 4dffc97d86ec2fc07eaca674f4fdada6501a54ff              996 main/binary-amd64/Packages
+ c1e6f19a5a13ba14f7eca0ced75e9d4cef61fa3a              656 main/binary-amd64/Packages.gz
+ 7ee848601ba3b6e3002b38627f02621e917774da              736 main/binary-amd64/Packages.xz
+SHA256:
+ 5a374440989ce8c79f700d3f5ecafa60257a6ae01f31ce87a46767b8299729d0              297 Release
+ 5acdb1fe59562f580d7d6734199b064bc12625976ec11c698a7f4fad30a66d0d              996 main/binary-all/Packages
+ 4f0adbfcb4bfc4e5903296e5b901ee283f3a43e884592fb01dd3bfa2bdf3a854              656 main/binary-all/Packages.gz
+ 55d7e3ef5b89dc42e274e51e007e105b42bf05e93b1e6dcb4431b84310a76a0a              736 main/binary-all/Packages.xz
+ 5acdb1fe59562f580d7d6734199b064bc12625976ec11c698a7f4fad30a66d0d              996 main/binary-amd64/Packages
+ 4f0adbfcb4bfc4e5903296e5b901ee283f3a43e884592fb01dd3bfa2bdf3a854              656 main/binary-amd64/Packages.gz
+ 55d7e3ef5b89dc42e274e51e007e105b42bf05e93b1e6dcb4431b84310a76a0a              736 main/binary-amd64/Packages.xz
+SHA512:
+ 537d90db883b87ff048f0c5b1bda08537f4e73b863806067df9366213301b7fa177208b6d07b2243b85a3f4a1ffabfe16cc8f3c5710098f9399981837a613979              297 Release
+ 5e21806d306782f8f163020d936275ca1f981022327f2a8886d618e22e87f29dc67e10615227d4df6b42d82830b0fdae15eae55f6d19e7a02d11df5f46d46289              996 main/binary-all/Packages
+ 6e9e61917787292d1fad878cca36e6b5f0256779a179564f42f7b63df7cd898fcd736324570c78c685d976349d6349e7e775a6cab1e647156e779f3e5da185a3              656 main/binary-all/Packages.gz
+ 51f436b25b8435bc6b1631c7c9a92f93ef404d496bed3cfdbdc5072e6177f9d601e37b608f273a8c9443636fa02a7145bd5984e4c43c9cfd0b3e36201d091592              736 main/binary-all/Packages.xz
+ 5e21806d306782f8f163020d936275ca1f981022327f2a8886d618e22e87f29dc67e10615227d4df6b42d82830b0fdae15eae55f6d19e7a02d11df5f46d46289              996 main/binary-amd64/Packages
+ 6e9e61917787292d1fad878cca36e6b5f0256779a179564f42f7b63df7cd898fcd736324570c78c685d976349d6349e7e775a6cab1e647156e779f3e5da185a3              656 main/binary-amd64/Packages.gz
+ 51f436b25b8435bc6b1631c7c9a92f93ef404d496bed3cfdbdc5072e6177f9d601e37b608f273a8c9443636fa02a7145bd5984e4c43c9cfd0b3e36201d091592              736 main/binary-amd64/Packages.xz
