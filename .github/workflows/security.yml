@@ -41,7 +41,7 @@ jobs:
           bandit -s B108 kursak/core/strings.py kursak/linux/artifact_patterns.py
 
       - name: Run pip-audit (Vulnerability Scanner)
-        run: pip-audit --desc on --ignore-vuln PYSEC-2026-1845 || pip-audit --desc on --local
+        run: pip-audit --desc on --skip-editable
 
   dependency-review:
     name: "Dependency Review"
