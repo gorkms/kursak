@@ -28,9 +28,9 @@ jobs:
 
       - name: Install Build Tools & Debian Build Dependencies
         run: |
-          python -m pip install --upgrade pip build
+          python -m pip install --upgrade pip build wheel hatchling
           sudo apt-get update
-          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential
+          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build
 
       - name: Build sdist and wheel
         run: python -m build
