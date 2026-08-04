@@ -96,8 +96,9 @@ VALID_PATH_PREFIXES = (
     "/lib",
     "/lib64",
     "/var",
-    "/tmp",
-    "/dev/shm",
+    # IOC detection: temp paths matched in analyzed malware binaries, not insecure file creation
+    "/tmp",  # nosec B108
+    "/dev/shm",  # nosec B108
     "/proc",
     "/sys",
     "/root/.ssh",
@@ -105,6 +106,9 @@ VALID_PATH_PREFIXES = (
     "~/.ssh",
 )
 PATH_FALSE_POSITIVE_CHARS = ("%", "=", "+")
+# IOC detection constants: temp/shm path prefixes used for malware artifact matching
+_TEMP_PREFIXES = ("/tmp", "/var/tmp", "/dev/shm")  # nosec B108
+_SHM_PREFIX = "/dev/shm"  # nosec B108
 
 
 def is_valid_linux_path(path: str) -> bool:
@@ -116,7 +120,8 @@ def is_valid_linux_path(path: str) -> bool:
         return False
     if len(path) < 4:
         return False
-    if path.count("/") < 2 and not path.startswith(("/tmp", "/proc", "/sys")):
+    # IOC path filter: matching known Linux artifact prefixes, not file creation
+    if path.count("/") < 2 and not path.startswith(("/tmp", "/proc", "/sys")):  # nosec B108
         return False
     if any(path.endswith(suffix) for suffix in (".org", ".com", ".net", ".io")):
         return False
@@ -205,11 +210,10 @@ def extract_strings(
         shell_commands=_grep_shell_commands(strings, per_category_limit),
         persistence_paths=_grep(strings, PERSISTENCE, per_category_limit),
         ssh_artifacts=_grep(strings, SSH, per_category_limit),
-        temp_paths=[p for p in paths if p.startswith(("/tmp", "/var/tmp", "/dev/shm"))][
-            :per_category_limit
-        ],
+        # Defensive IOC extraction: matching temp/shm paths found inside analyzed binaries
+        temp_paths=[p for p in paths if p.startswith(_TEMP_PREFIXES)][:per_category_limit],
         proc_paths=[p for p in paths if p.startswith("/proc")][:per_category_limit],
-        dev_shm_paths=[p for p in paths if p.startswith("/dev/shm")][:per_category_limit],
+        dev_shm_paths=[p for p in paths if p.startswith(_SHM_PREFIX)][:per_category_limit],
         systemd_artifacts=_grep(
             strings,
             ("/etc/systemd/system", "/lib/systemd/system", "systemctl", ".service"),

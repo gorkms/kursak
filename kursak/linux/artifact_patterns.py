@@ -1,7 +1,8 @@
 """Linux DFIR artifact patterns."""
 
 ARTIFACT_PATTERNS = {
-    "temp": ["/tmp/", "/var/tmp/", "/dev/shm/"],
+    # DFIR signature patterns: these paths detect malware artifacts, not insecure file creation
+    "temp": ["/tmp/", "/var/tmp/", "/dev/shm/"],  # nosec B108
     "proc": ["/proc/", "/proc/self", "/proc/net"],
     "ssh": ["/.ssh/", "authorized_keys", "known_hosts", "id_rsa", "id_ed25519"],
     "credential": ["/etc/passwd", "/etc/shadow", "/etc/sudoers"],

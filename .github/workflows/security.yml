@@ -36,9 +36,7 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Run Bandit (SAST)
-        run: |
-          bandit -r kursak -x kursak/core/strings.py,kursak/linux/artifact_patterns.py
-          bandit -s B108 kursak/core/strings.py kursak/linux/artifact_patterns.py
+        run: bandit -r kursak
 
       - name: Run pip-audit (Vulnerability Scanner)
         run: pip-audit --desc on --skip-editable
