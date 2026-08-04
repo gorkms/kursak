@@ -1,0 +1,89 @@
+name: APT Repository
+
+on:
+  push:
+    branches: ["main"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish-apt-repo:
+    name: "Build and Deploy APT Repository"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Debian & APT Repository Build Dependencies
+        run: |
+          python -m pip install --upgrade pip build wheel hatchling
+          pip install -e ".[dev]"
+          sudo apt-get update
+          sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build apt-utils dpkg-dev gpg
+
+      - name: Build Debian Package (.deb)
+        run: |
+          dpkg-buildpackage -us -uc -b
+          mkdir -p dist/deb
+          cp ../kursak_*.deb dist/deb/
+
+      - name: Import GPG Key (if present)
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "Importing GPG Signing Key..."
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            KEY_ID=$(gpg --list-secret-keys --keyid-format LONG | grep sec | head -n1 | awk '{print $2}' | cut -d'/' -f2)
+            echo "GPG_KEY_ID=$KEY_ID" >> $GITHUB_ENV
+          else
+            echo "No GPG_PRIVATE_KEY secret found. Generating temporary release key for CI..."
+            cat <<EOF > gpg-gen-key-spec
+          Key-Type: RSA
+          Key-Length: 4096
+          Subkey-Type: RSA
+          Subkey-Length: 4096
+          Name-Real: Kursak Repository Signer
+          Name-Email: maintainer@kursak.dev
+          Expire-Date: 0
+          %no-protection
+          %commit
+EOF
+            gpg --batch --generate-key gpg-gen-key-spec
+            KEY_ID=$(gpg --list-secret-keys --keyid-format LONG | grep sec | head -n1 | awk '{print $2}' | cut -d'/' -f2)
+            echo "GPG_KEY_ID=$KEY_ID" >> $GITHUB_ENV
+          fi
+
+      - name: Generate APT Repository Layout & Metadata
+        run: |
+          ./scripts/generate_apt_repo.sh dist/apt-repo dist/deb
+
+      - name: Upload APT Repository Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kursak-apt-repository
+          path: dist/apt-repo
+
+      - name: Deploy to GitHub Pages (gh-pages branch)
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist/apt-repo
+          branch: gh-pages
+          clean: true

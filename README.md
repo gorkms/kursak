@@ -1,4 +1,4 @@
-# Kursak
+pip# Kursak
 
 **Kursak** is a Linux-focused defensive malware triage, CTI and DFIR CLI tool. It performs static analysis of Linux ELF binaries and Linux-oriented artifacts, extracts IOCs, maps findings to MITRE ATT&CK for Linux, computes an explainable risk score, and generates JSON/Markdown/HTML reports.
 
