@@ -25,9 +25,11 @@ from kursak.models.schemas import (
 # Path helpers
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def tmp_file(tmp_path: Path):
     """Factory: create a temp file with given content."""
+
     def _make(name: str, content: bytes | str) -> Path:
         p = tmp_path / name
         if isinstance(content, str):
@@ -35,6 +37,7 @@ def tmp_file(tmp_path: Path):
         else:
             p.write_bytes(content)
         return p
+
     return _make
 
 
@@ -42,11 +45,12 @@ def tmp_file(tmp_path: Path):
 # Minimal ELF fixtures
 # ---------------------------------------------------------------------------
 
+
 def _build_minimal_elf(
     *,
-    elf_class: int = 2,      # 1=32-bit, 2=64-bit
-    endian: int = 1,          # 1=LE, 2=BE
-    e_type: int = 2,          # 2=EXEC, 3=DYN
+    elf_class: int = 2,  # 1=32-bit, 2=64-bit
+    endian: int = 1,  # 1=LE, 2=BE
+    e_type: int = 2,  # 2=EXEC, 3=DYN
     extra_strings: bytes = b"",
     add_symtab_name: bool = False,
     add_upx_string: bool = False,
@@ -79,18 +83,19 @@ def _build_minimal_elf(
         # ELF header (after ident)
         ehdr_rest = struct.pack(
             bo + "HHIQQQIHHHHHH",
-            e_type,        # e_type
-            0x3E,          # e_machine = x86_64
-            1,             # e_version
-            0x400000,      # e_entry
-            0,             # e_phoff (no program headers)
+            e_type,  # e_type
+            0x3E,  # e_machine = x86_64
+            1,  # e_version
+            0x400000,  # e_entry
+            0,  # e_phoff (no program headers)
             shoff + sh_total,  # e_shoff — after section data
-            0,             # e_flags
-            ehdr_size,     # e_ehsize
-            0, 0,          # e_phentsize, e_phnum
-            shent_size,    # e_shentsize
+            0,  # e_flags
+            ehdr_size,  # e_ehsize
+            0,
+            0,  # e_phentsize, e_phnum
+            shent_size,  # e_shentsize
             num_sections,  # e_shnum
-            2,             # e_shstrndx (index of .shstrtab)
+            2,  # e_shstrndx (index of .shstrtab)
         )
 
         # Section data: extra_strings first, then shstrtab
@@ -117,24 +122,30 @@ def _build_minimal_elf(
         blob += struct.pack(
             bo + "IIQQQQIIQQ",
             text_name_off,  # sh_name
-            1,              # sh_type = SHT_PROGBITS
-            0x6,            # sh_flags = ALLOC|EXEC
-            0x400000,       # sh_addr
-            shoff,          # sh_offset
-            len(text_data), # sh_size
-            0, 0, 16, 0,
+            1,  # sh_type = SHT_PROGBITS
+            0x6,  # sh_flags = ALLOC|EXEC
+            0x400000,  # sh_addr
+            shoff,  # sh_offset
+            len(text_data),  # sh_size
+            0,
+            0,
+            16,
+            0,
         )
         # .shstrtab
         shstrtab_name_off = shstrtab.index(b".shstrtab")
         blob += struct.pack(
             bo + "IIQQQQIIQQ",
             shstrtab_name_off,
-            3,               # sh_type = SHT_STRTAB
+            3,  # sh_type = SHT_STRTAB
             0,
             0,
             shstrtab_offset,
             len(shstrtab),
-            0, 0, 1, 0,
+            0,
+            0,
+            1,
+            0,
         )
 
         # Fix e_shoff in header
@@ -148,8 +159,19 @@ def _build_minimal_elf(
 
         ehdr_rest = struct.pack(
             bo + "HHIIIIIHHHHHH",
-            e_type, 0x03, 1, 0x8048000, 0, 0, 0,
-            ehdr_size, 0, 0, shent_size, num_sections, 2,
+            e_type,
+            0x03,
+            1,
+            0x8048000,
+            0,
+            0,
+            0,
+            ehdr_size,
+            0,
+            0,
+            shent_size,
+            num_sections,
+            2,
         )
 
         blob = e_ident + ehdr_rest
@@ -168,13 +190,31 @@ def _build_minimal_elf(
         text_name_off = shstrtab.index(b".text")
         blob += struct.pack(
             bo + "IIIIIIIIII",
-            text_name_off, 1, 0x6, 0x8048000, text_offset, len(text_data), 0, 0, 16, 0,
+            text_name_off,
+            1,
+            0x6,
+            0x8048000,
+            text_offset,
+            len(text_data),
+            0,
+            0,
+            16,
+            0,
         )
         # .shstrtab
         shstrtab_name_off = shstrtab.index(b".shstrtab")
         blob += struct.pack(
             bo + "IIIIIIIIII",
-            shstrtab_name_off, 3, 0, 0, shstrtab_offset, len(shstrtab), 0, 0, 1, 0,
+            shstrtab_name_off,
+            3,
+            0,
+            0,
+            shstrtab_offset,
+            len(shstrtab),
+            0,
+            0,
+            1,
+            0,
         )
         # Fix e_shoff
         blob = blob[:32] + struct.pack(bo + "I", real_shoff) + blob[36:]
@@ -238,13 +278,17 @@ def upx_elf(tmp_path: Path) -> Path:
 # Dummy file fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def dummy_elf(tmp_path: Path) -> Path:
     """Backward-compat: minimal ELF-like file for basic tests."""
     p = tmp_path / "dummy.elf"
     p.write_bytes(
-        b"\x7fELF" + bytes([2, 1, 1]) + b"\x00" * 9
-        + b"\x02\x00\x3e\x00\x01\x00\x00\x00" + b"\x00" * 256
+        b"\x7fELF"
+        + bytes([2, 1, 1])
+        + b"\x00" * 9
+        + b"\x02\x00\x3e\x00\x01\x00\x00\x00"
+        + b"\x00" * 256
         + b"/etc/crontab\x00system\x00socket\x00/tmp/x\x00"
     )
     return p
@@ -255,9 +299,7 @@ def sample_text(tmp_path: Path) -> Path:
     """Text file with known IOC patterns."""
     p = tmp_path / "sample.txt"
     p.write_text(
-        "curl http://evil.example.com/c2\n"
-        "/etc/systemd/system/x.service\n"
-        "LD_PRELOAD=/tmp/x.so\n",
+        "curl http://evil.example.com/c2\n/etc/systemd/system/x.service\nLD_PRELOAD=/tmp/x.so\n",
         encoding="utf-8",
     )
     return p
@@ -268,10 +310,7 @@ def benign_text(tmp_path: Path) -> Path:
     """Text file with only benign content."""
     p = tmp_path / "benign.txt"
     p.write_text(
-        "Hello World\n"
-        "https://www.gnu.org/gethelp/\n"
-        "Version 1.0.0\n"
-        "Copyright 2026 Contributors\n",
+        "Hello World\nhttps://www.gnu.org/gethelp/\nVersion 1.0.0\nCopyright 2026 Contributors\n",
         encoding="utf-8",
     )
     return p
@@ -318,6 +357,7 @@ def unreadable_file(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 # Model/report factories
 # ---------------------------------------------------------------------------
+
 
 def _make_file_metadata(**overrides) -> FileMetadata:
     defaults = dict(

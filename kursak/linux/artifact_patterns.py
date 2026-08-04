@@ -9,6 +9,7 @@ ARTIFACT_PATTERNS = {
     "defense": ["iptables", "nftables", "ufw", "auditd", "selinux"],
 }
 
+
 def match_linux_artifacts(strings: list[str]) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {k: [] for k in ARTIFACT_PATTERNS}
     for s in strings:

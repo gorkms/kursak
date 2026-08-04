@@ -12,6 +12,7 @@ class TestYaraMissing:
 
     def test_missing_yara_raises(self, tmp_path: Path):
         from kursak.detection.yara_scanner import YaraMissingError, YaraScanner
+
         # If yara is not installed, this will raise. If installed, we skip.
         # We test that the error type is correct either way.
         try:
@@ -51,6 +52,7 @@ class TestYaraWithMock:
             import importlib
 
             from kursak.detection import yara_scanner
+
             importlib.reload(yara_scanner)
             scanner = yara_scanner.YaraScanner(empty_dir)
             target = tmp_path / "target.bin"
@@ -72,6 +74,7 @@ class TestYaraWithMock:
             import importlib
 
             from kursak.detection import yara_scanner
+
             importlib.reload(yara_scanner)
             scanner = yara_scanner.YaraScanner(yara_rule_dir)
             target = tmp_path / "target.bin"

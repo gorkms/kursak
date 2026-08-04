@@ -84,16 +84,22 @@ class TestRiskFalsePositives:
 
     def test_stripped_binary_alone_is_low(self):
         elf = ELFAnalysisResult(
-            is_elf=True, is_stripped=True,
-            suspicious_symbols=[], high_entropy_sections=[], packer_indicators=[],
+            is_elf=True,
+            is_stripped=True,
+            suspicious_symbols=[],
+            high_entropy_sections=[],
+            packer_indicators=[],
         )
         risk = compute_risk_score(elf_res=elf)
         assert risk.score < 10  # only stripped_binary = 3 pts
 
     def test_static_binary_alone_is_low(self):
         elf = ELFAnalysisResult(
-            is_elf=True, is_static=True,
-            suspicious_symbols=[], high_entropy_sections=[], packer_indicators=[],
+            is_elf=True,
+            is_static=True,
+            suspicious_symbols=[],
+            high_entropy_sections=[],
+            packer_indicators=[],
         )
         risk = compute_risk_score(elf_res=elf)
         assert risk.score < 10  # only statically_linked = 4 pts

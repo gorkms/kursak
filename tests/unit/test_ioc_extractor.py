@@ -1,6 +1,5 @@
 """Tests for kursak.ioc.extractor — IOC extraction and classification."""
 
-
 from kursak.ioc.extractor import IOCExtractor
 from kursak.models.schemas import (
     IOCType,
@@ -14,6 +13,7 @@ class TestIOCExtraction:
 
     def test_basic_extraction(self, sample_text):
         from kursak.core.strings import extract_strings
+
         strings = extract_strings(sample_text)
         result = IOCExtractor().extract(strings)
         assert result.total_iocs > 0

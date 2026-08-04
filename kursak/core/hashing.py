@@ -9,7 +9,9 @@ from kursak.core.exceptions import FileAccessError
 from kursak.models.schemas import HashResult
 
 
-def compute_hashes(file_path: Path | str, *, chunk_size: int = 1024 * 1024, include_sha512: bool = False) -> HashResult:
+def compute_hashes(
+    file_path: Path | str, *, chunk_size: int = 1024 * 1024, include_sha512: bool = False
+) -> HashResult:
     path = Path(file_path).expanduser().resolve()
     if not path.is_file():
         raise FileAccessError(f"Not a readable regular file: {file_path}")
@@ -24,4 +26,9 @@ def compute_hashes(file_path: Path | str, *, chunk_size: int = 1024 * 1024, incl
             sha256.update(chunk)
             if sha512:
                 sha512.update(chunk)
-    return HashResult(md5=md5.hexdigest(), sha1=sha1.hexdigest(), sha256=sha256.hexdigest(), sha512=sha512.hexdigest() if sha512 else None)
+    return HashResult(
+        md5=md5.hexdigest(),
+        sha1=sha1.hexdigest(),
+        sha256=sha256.hexdigest(),
+        sha512=sha512.hexdigest() if sha512 else None,
+    )

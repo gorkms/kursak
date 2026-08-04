@@ -1,6 +1,5 @@
 """Tests for kursak.ioc.defanger — defang/refang helpers."""
 
-
 from kursak.ioc.defanger import defang, refang
 
 

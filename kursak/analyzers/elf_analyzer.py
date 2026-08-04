@@ -29,8 +29,25 @@ E_MACHINE = {
     243: "RISC-V",
 }
 P_TYPE = {0: "NULL", 1: "LOAD", 2: "DYNAMIC", 3: "INTERP", 4: "NOTE", 6: "PHDR", 7: "TLS"}
-S_TYPE = {0: "NULL", 1: "PROGBITS", 2: "SYMTAB", 3: "STRTAB", 4: "RELA", 6: "DYNAMIC", 7: "NOTE", 8: "NOBITS", 9: "REL", 11: "DYNSYM"}
-BENIGN_HIGH_ENTROPY_SECTIONS = {".gnu_debugdata", ".gnu_debuglink", ".eh_frame", ".eh_frame_hdr", ".note.gnu.build-id"}
+S_TYPE = {
+    0: "NULL",
+    1: "PROGBITS",
+    2: "SYMTAB",
+    3: "STRTAB",
+    4: "RELA",
+    6: "DYNAMIC",
+    7: "NOTE",
+    8: "NOBITS",
+    9: "REL",
+    11: "DYNSYM",
+}
+BENIGN_HIGH_ENTROPY_SECTIONS = {
+    ".gnu_debugdata",
+    ".gnu_debuglink",
+    ".eh_frame",
+    ".eh_frame_hdr",
+    ".note.gnu.build-id",
+}
 
 
 def _entropy(data: bytes) -> float:
@@ -79,7 +96,12 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
     elf_class = EI_CLASS.get(elf_class_byte, "unknown")
     endianness = EI_DATA.get(data_byte, "unknown")
     if elf_class == "unknown" or endianness == "unknown":
-        return ELFAnalysisResult(is_elf=True, elf_class=elf_class, endianness=endianness, warnings=["Unsupported ELF class or endianness."])
+        return ELFAnalysisResult(
+            is_elf=True,
+            elf_class=elf_class,
+            endianness=endianness,
+            warnings=["Unsupported ELF class or endianness."],
+        )
 
     endian = "<" if endianness == "little" else ">"
     warnings: list[str] = []
@@ -87,16 +109,49 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
     try:
         if elf_class_byte == 2:
             hdr = struct.unpack_from(endian + "HHIQQQIHHHHHH", data, 16)
-            e_type, e_machine, _version, e_entry, e_phoff, e_shoff, _flags, _ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx = hdr
+            (
+                e_type,
+                e_machine,
+                _version,
+                e_entry,
+                e_phoff,
+                e_shoff,
+                _flags,
+                _ehsize,
+                e_phentsize,
+                e_phnum,
+                e_shentsize,
+                e_shnum,
+                e_shstrndx,
+            ) = hdr
             ph_fmt = endian + "IIQQQQQQ"
             sh_fmt = endian + "IIQQQQIIQQ"
         else:
             hdr = struct.unpack_from(endian + "HHIIIIIHHHHHH", data, 16)
-            e_type, e_machine, _version, e_entry, e_phoff, e_shoff, _flags, _ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx = hdr
+            (
+                e_type,
+                e_machine,
+                _version,
+                e_entry,
+                e_phoff,
+                e_shoff,
+                _flags,
+                _ehsize,
+                e_phentsize,
+                e_phnum,
+                e_shentsize,
+                e_shnum,
+                e_shstrndx,
+            ) = hdr
             ph_fmt = endian + "IIIIIIII"
             sh_fmt = endian + "IIIIIIIIII"
     except struct.error as exc:
-        return ELFAnalysisResult(is_elf=True, elf_class=elf_class, endianness=endianness, warnings=[f"ELF header parse failed: {exc}"])
+        return ELFAnalysisResult(
+            is_elf=True,
+            elf_class=elf_class,
+            endianness=endianness,
+            warnings=[f"ELF header parse failed: {exc}"],
+        )
 
     program_headers: list[ELFProgramHeader] = []
     has_dynamic = False
@@ -115,7 +170,16 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
         seg_type = P_TYPE.get(p_type, str(p_type))
         has_dynamic = has_dynamic or p_type == 2
         has_interp = has_interp or p_type == 3
-        program_headers.append(ELFProgramHeader(segment_type=seg_type, offset=p_offset, virtual_address=p_vaddr, file_size=p_filesz, memory_size=p_memsz, flags=str(p_flags)))
+        program_headers.append(
+            ELFProgramHeader(
+                segment_type=seg_type,
+                offset=p_offset,
+                virtual_address=p_vaddr,
+                file_size=p_filesz,
+                memory_size=p_memsz,
+                flags=str(p_flags),
+            )
+        )
 
     # Raw section records for name lookup.
     section_records = []
@@ -127,15 +191,37 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
             warnings.append(f"Section header {i} is truncated.")
             continue
         if elf_class_byte == 2:
-            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, _link, _info, _addralign, _entsize = vals
+            (
+                sh_name,
+                sh_type,
+                sh_flags,
+                sh_addr,
+                sh_offset,
+                sh_size,
+                _link,
+                _info,
+                _addralign,
+                _entsize,
+            ) = vals
         else:
-            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, _link, _info, _addralign, _entsize = vals
+            (
+                sh_name,
+                sh_type,
+                sh_flags,
+                sh_addr,
+                sh_offset,
+                sh_size,
+                _link,
+                _info,
+                _addralign,
+                _entsize,
+            ) = vals
         section_records.append((sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size))
 
     shstr = b""
     if 0 <= e_shstrndx < len(section_records):
         _, _, _, _, shstr_off, shstr_size = section_records[e_shstrndx]
-        shstr = data[shstr_off:shstr_off + shstr_size]
+        shstr = data[shstr_off : shstr_off + shstr_size]
 
     sections: list[ELFSection] = []
     high_entropy: list[str] = []
@@ -143,13 +229,32 @@ def analyze_elf(file_path: Path | str, *, high_entropy_threshold: float = 7.2) -
     for sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size in section_records:
         name = _read_cstr(shstr, sh_name) if shstr else ""
         names.append(name)
-        raw = b"" if sh_type == 8 else data[sh_offset:sh_offset + sh_size]
+        raw = b"" if sh_type == 8 else data[sh_offset : sh_offset + sh_size]
         ent = _entropy(raw)
         is_exec = bool(sh_flags & 0x4)
-        is_suspicious_named = bool(name and name not in BENIGN_HIGH_ENTROPY_SECTIONS and (name.upper().startswith("UPX") or not name.startswith(".")))
-        if sh_size > 256 and ent >= high_entropy_threshold and name not in BENIGN_HIGH_ENTROPY_SECTIONS and (is_exec or is_suspicious_named):
+        is_suspicious_named = bool(
+            name
+            and name not in BENIGN_HIGH_ENTROPY_SECTIONS
+            and (name.upper().startswith("UPX") or not name.startswith("."))
+        )
+        if (
+            sh_size > 256
+            and ent >= high_entropy_threshold
+            and name not in BENIGN_HIGH_ENTROPY_SECTIONS
+            and (is_exec or is_suspicious_named)
+        ):
             high_entropy.append(name or f"offset_{sh_offset:x}")
-        sections.append(ELFSection(name=name or "<unnamed>", section_type=S_TYPE.get(sh_type, str(sh_type)), virtual_address=sh_addr, offset=sh_offset, size=sh_size, entropy=ent, flags=_section_flags(sh_flags)))
+        sections.append(
+            ELFSection(
+                name=name or "<unnamed>",
+                section_type=S_TYPE.get(sh_type, str(sh_type)),
+                virtual_address=sh_addr,
+                offset=sh_offset,
+                size=sh_size,
+                entropy=ent,
+                flags=_section_flags(sh_flags),
+            )
+        )
 
     str_res = extract_strings(path)
     strings = str_res.strings

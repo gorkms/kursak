@@ -1,5 +1,6 @@
 """Custom exception hierarchy for kursak."""
 
+
 class KursakError(Exception):
     """Base exception for all kursak controlled errors."""
 

@@ -11,6 +11,7 @@ def safe_report_name(report: AnalysisReport, ext: str) -> str:
     sha = report.hashes.sha256[:12]
     return f"kursak_{sha}.{ext}"
 
+
 class JsonReportGenerator:
     def __init__(self, output_dir: Path | str = "reports") -> None:
         self.output_dir = Path(output_dir)

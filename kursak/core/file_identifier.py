@@ -19,7 +19,9 @@ def _human_size(size: int) -> str:
     return f"{size} B"
 
 
-def identify_file(file_path: Path | str, *, max_size_mb: int = 100, follow_symlinks: bool = False) -> FileMetadata:
+def identify_file(
+    file_path: Path | str, *, max_size_mb: int = 100, follow_symlinks: bool = False
+) -> FileMetadata:
     path = Path(file_path).expanduser()
     if path.is_symlink() and not follow_symlinks:
         raise FileAccessError(f"Symlinks are blocked by default: {file_path}")
@@ -37,7 +39,13 @@ def identify_file(file_path: Path | str, *, max_size_mb: int = 100, follow_symli
     if size > max_size_mb * 1024 * 1024:
         raise FileTooLargeError(f"File exceeds configured maximum size ({max_size_mb} MB).")
     magic = resolved.read_bytes()[:16]
-    magic_type = "ELF executable/shared object" if magic.startswith(b"\x7fELF") else "text/script" if magic.startswith((b"#!", b"#!/")) else "unknown"
+    magic_type = (
+        "ELF executable/shared object"
+        if magic.startswith(b"\x7fELF")
+        else "text/script"
+        if magic.startswith((b"#!", b"#!/"))
+        else "unknown"
+    )
     return FileMetadata(
         file_name=resolved.name,
         file_path=str(resolved),

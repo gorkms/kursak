@@ -26,17 +26,19 @@ class TestCapaWithMock:
     def test_valid_json_parsed(self, mock_capa_runner, tmp_path: Path):
         target = tmp_path / "target.bin"
         target.write_bytes(b"\x7fELF" + b"\x00" * 100)
-        capa_output = json.dumps({
-            "rules": {
-                "create process": {
-                    "meta": {
-                        "namespace": "host-interaction/process",
-                        "description": "Creates a new process",
-                        "attack": [{"id": "T1106"}],
+        capa_output = json.dumps(
+            {
+                "rules": {
+                    "create process": {
+                        "meta": {
+                            "namespace": "host-interaction/process",
+                            "description": "Creates a new process",
+                            "attack": [{"id": "T1106"}],
+                        }
                     }
                 }
             }
-        })
+        )
         mock_result = MagicMock()
         mock_result.stdout = capa_output
         mock_result.stderr = ""

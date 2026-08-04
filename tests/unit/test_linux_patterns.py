@@ -37,7 +37,9 @@ class TestPersistencePatterns:
         assert "cron" in result
 
     def test_systemd_detection(self):
-        result = match_persistence_patterns(["/etc/systemd/system/evil.service", "systemctl enable evil"])
+        result = match_persistence_patterns(
+            ["/etc/systemd/system/evil.service", "systemctl enable evil"]
+        )
         assert "systemd" in result
 
     def test_shell_profile_detection(self):

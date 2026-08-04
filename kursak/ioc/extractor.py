@@ -16,8 +16,26 @@ _RE_SHA1 = re.compile(r"\b[a-fA-F0-9]{40}\b")
 _RE_SHA256 = re.compile(r"\b[a-fA-F0-9]{64}\b")
 
 BENIGN_DOMAINS = {"gnu.org", "www.gnu.org", "translationproject.org", "wiki.xiph.org", "xiph.org"}
-BENIGN_URL_KEYWORDS = ("/gethelp", "/software/", "/licenses/", "license", "doc", "documentation", "team/")
-C2_LIKE_KEYWORDS = ("gate", "panel", "bot", "beacon", "payload", "callback", "cmd", "task", "update.php")
+BENIGN_URL_KEYWORDS = (
+    "/gethelp",
+    "/software/",
+    "/licenses/",
+    "license",
+    "doc",
+    "documentation",
+    "team/",
+)
+C2_LIKE_KEYWORDS = (
+    "gate",
+    "panel",
+    "bot",
+    "beacon",
+    "payload",
+    "callback",
+    "cmd",
+    "task",
+    "update.php",
+)
 
 
 def _domain_severity(domain: str) -> Severity:
@@ -39,7 +57,14 @@ class IOCExtractor:
         self.defang_default = defang_default
         self._items: dict[tuple[IOCType, str], IOCEntry] = {}
 
-    def _add(self, ioc_type: IOCType, value: str, severity: Severity = Severity.INFO, is_private: bool = False, evidence: str | None = None) -> None:
+    def _add(
+        self,
+        ioc_type: IOCType,
+        value: str,
+        severity: Severity = Severity.INFO,
+        is_private: bool = False,
+        evidence: str | None = None,
+    ) -> None:
         value = value.strip()
         if not value:
             return
@@ -63,10 +88,19 @@ class IOCExtractor:
                 strings=strings,
                 total_strings=len(strings),
                 urls=re.findall(r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+", text),
-                domains=re.findall(r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|ru|cn|xyz|top|info|biz|co|uk|de|fr|tr|onion)\b", text, re.I),
-                ip_addresses=re.findall(r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b", text),
+                domains=re.findall(
+                    r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|ru|cn|xyz|top|info|biz|co|uk|de|fr|tr|onion)\b",
+                    text,
+                    re.I,
+                ),
+                ip_addresses=re.findall(
+                    r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b",
+                    text,
+                ),
                 ipv6_addresses=re.findall(r"\b(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{1,4}\b", text),
-                email_addresses=re.findall(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", text),
+                email_addresses=re.findall(
+                    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", text
+                ),
             )
         else:
             sr = strings_res
@@ -77,14 +111,24 @@ class IOCExtractor:
                 ip = ipaddress.ip_address(raw)
                 if ip.is_multicast or ip.is_unspecified:
                     continue
-                self._add(IOCType.IPV4, str(ip), Severity.MEDIUM if not ip.is_private else Severity.INFO, ip.is_private or ip.is_loopback)
+                self._add(
+                    IOCType.IPV4,
+                    str(ip),
+                    Severity.MEDIUM if not ip.is_private else Severity.INFO,
+                    ip.is_private or ip.is_loopback,
+                )
             except ValueError:
                 pass
 
         for raw in sr.ipv6_addresses:
             try:
                 ip = ipaddress.ip_address(raw)
-                self._add(IOCType.IPV6, str(ip), Severity.MEDIUM if not ip.is_private else Severity.INFO, ip.is_private or ip.is_loopback)
+                self._add(
+                    IOCType.IPV6,
+                    str(ip),
+                    Severity.MEDIUM if not ip.is_private else Severity.INFO,
+                    ip.is_private or ip.is_loopback,
+                )
             except ValueError:
                 pass
 
@@ -129,4 +173,9 @@ class IOCExtractor:
         summary: dict[str, int] = {}
         for item in indicators:
             summary[item.ioc_type.value] = summary.get(item.ioc_type.value, 0) + 1
-        return IOCResult(total_iocs=len(indicators), unique_iocs=len(indicators), indicators=indicators, summary_by_type=summary)
+        return IOCResult(
+            total_iocs=len(indicators),
+            unique_iocs=len(indicators),
+            indicators=indicators,
+            summary_by_type=summary,
+        )

@@ -62,7 +62,15 @@ class RiskScorer:
             return
         actual = min(points, cap - self._points[category])
         self._points[category] += actual
-        self.factors.append(RiskFactor(category=category, points=actual, evidence=evidence, source_module=source, confidence=confidence))
+        self.factors.append(
+            RiskFactor(
+                category=category,
+                points=actual,
+                evidence=evidence,
+                source_module=source,
+                confidence=confidence,
+            )
+        )
 
     def compute(
         self,
@@ -85,7 +93,12 @@ class RiskScorer:
             if elf_res.is_stripped:
                 self.add("stripped_binary", "ELF symbol table is stripped", "elf_analyzer", 0.45)
             if elf_res.is_static:
-                self.add("statically_linked_binary", "Binary appears statically linked", "elf_analyzer", 0.6)
+                self.add(
+                    "statically_linked_binary",
+                    "Binary appears statically linked",
+                    "elf_analyzer",
+                    0.6,
+                )
             for p in elf_res.packer_indicators:
                 self.add("packer_indicators", p, "elf_analyzer")
             for sym in elf_res.suspicious_symbols:
@@ -98,7 +111,12 @@ class RiskScorer:
                     "dynamic_loading": "dynamic_loading_symbols",
                     "memory_manipulation": "memory_manipulation_symbols",
                 }.get(sym.category, "suspicious_symbols")
-                self.add(category, f"{sym.symbol}: {sym.description or sym.category}", "elf_analyzer", min(sym.confidence, 0.7))
+                self.add(
+                    category,
+                    f"{sym.symbol}: {sym.description or sym.category}",
+                    "elf_analyzer",
+                    min(sym.confidence, 0.7),
+                )
 
         if strings_res:
             for item in strings_res.persistence_paths[:5]:
@@ -113,9 +131,22 @@ class RiskScorer:
                 self.add("proc_filesystem_access", item, "strings", 0.5)
             for item in strings_res.ssh_artifacts[:3]:
                 low = item.lower()
-                if any(marker in low for marker in ("authorized_keys", "id_rsa", "id_ed25519", "/.ssh/", "/root/.ssh")):
+                if any(
+                    marker in low
+                    for marker in (
+                        "authorized_keys",
+                        "id_rsa",
+                        "id_ed25519",
+                        "/.ssh/",
+                        "/root/.ssh",
+                    )
+                ):
                     self.add("ssh_artifacts", item, "strings", 0.8)
-            for item in [x for x in strings_res.linux_paths if x in ("/etc/passwd", "/etc/shadow", "/etc/sudoers")][:3]:
+            for item in [
+                x
+                for x in strings_res.linux_paths
+                if x in ("/etc/passwd", "/etc/shadow", "/etc/sudoers")
+            ][:3]:
                 self.add("credential_file_references", item, "strings", 0.85)
             for item in strings_res.shell_commands[:5]:
                 self.add("suspicious_shell_commands", item, "strings", 0.7)
@@ -123,7 +154,8 @@ class RiskScorer:
         external: list[IOCEntry] = []
         if ioc_res:
             external = [
-                i for i in ioc_res.indicators
+                i
+                for i in ioc_res.indicators
                 if i.ioc_type.value in ("url", "domain", "ipv4", "ipv6")
                 and not i.is_private
                 and i.severity not in (Severity.INFO, Severity.LOW)
@@ -134,33 +166,78 @@ class RiskScorer:
         if elf_res and strings_res:
             cats = {s.category for s in elf_res.suspicious_symbols}
             has_network = bool(external)
-            has_cred = any(x in strings_res.linux_paths for x in ("/etc/passwd", "/etc/shadow", "/etc/sudoers"))
+            has_cred = any(
+                x in strings_res.linux_paths for x in ("/etc/passwd", "/etc/shadow", "/etc/sudoers")
+            )
             if "command_execution" in cats and has_network:
-                self.add("behavior_combo", "command execution indicator combined with network evidence", "risk_score", 0.85)
+                self.add(
+                    "behavior_combo",
+                    "command execution indicator combined with network evidence",
+                    "risk_score",
+                    0.85,
+                )
             if "privilege_change" in cats and has_cred:
-                self.add("behavior_combo", "privilege-change symbol combined with credential file reference", "risk_score", 0.85)
+                self.add(
+                    "behavior_combo",
+                    "privilege-change symbol combined with credential file reference",
+                    "risk_score",
+                    0.85,
+                )
             if strings_res.preload_artifacts and "dynamic_loading" in cats:
-                self.add("behavior_combo", "LD_PRELOAD/preload artifact combined with dynamic loading", "risk_score", 0.9)
-            if (strings_res.temp_paths or strings_res.dev_shm_paths) and {"command_execution", "memory_manipulation"}.intersection(cats):
-                self.add("behavior_combo", "temporary execution path combined with execution/memory behavior", "risk_score", 0.8)
+                self.add(
+                    "behavior_combo",
+                    "LD_PRELOAD/preload artifact combined with dynamic loading",
+                    "risk_score",
+                    0.9,
+                )
+            if (strings_res.temp_paths or strings_res.dev_shm_paths) and {
+                "command_execution",
+                "memory_manipulation",
+            }.intersection(cats):
+                self.add(
+                    "behavior_combo",
+                    "temporary execution path combined with execution/memory behavior",
+                    "risk_score",
+                    0.8,
+                )
 
         if yara_results:
             for match in yara_results.matches:
-                self.add("yara_matches", f"YARA rule matched: {match.rule_name}", "yara_scanner", 0.9)
+                self.add(
+                    "yara_matches", f"YARA rule matched: {match.rule_name}", "yara_scanner", 0.9
+                )
         if capa_results:
             for result in capa_results:
                 for cap in result.capabilities[:5]:
                     self.add("capa_capabilities", cap.name, "capa_runner", 0.75)
         if mitre_results:
             for tech in mitre_results.techniques[:5]:
-                self.add("mitre_mapping", f"{tech.technique_id} {tech.technique_name}", "mitre_mapper", tech.confidence)
+                self.add(
+                    "mitre_mapping",
+                    f"{tech.technique_id} {tech.technique_name}",
+                    "mitre_mapper",
+                    tech.confidence,
+                )
         if cti_results:
             for cti_item in cti_results:
                 if (cti_item.malicious or 0) > 0 or (cti_item.suspicious or 0) > 0:
-                    self.add("known_malicious_cti", f"{cti_item.provider} flagged {cti_item.indicator}", "cti_enrichment", 0.9)
+                    self.add(
+                        "known_malicious_cti",
+                        f"{cti_item.provider} flagged {cti_item.indicator}",
+                        "cti_enrichment",
+                        0.9,
+                    )
 
         score = min(100, sum(f.points for f in self.factors))
-        verdict = Verdict.LOW if score < 25 else Verdict.MEDIUM if score < 50 else Verdict.HIGH if score < 75 else Verdict.CRITICAL
+        verdict = (
+            Verdict.LOW
+            if score < 25
+            else Verdict.MEDIUM
+            if score < 50
+            else Verdict.HIGH
+            if score < 75
+            else Verdict.CRITICAL
+        )
         return RiskScoreResult(score=score, verdict=verdict, factors=self.factors)
 
 

@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS analysis_runs (
 );
 """
 
+
 def get_db_connection(db_path: Path | str | None = None) -> sqlite3.Connection:
     path = Path(db_path) if db_path else load_settings().db_path
     path = path.expanduser()
@@ -36,6 +37,7 @@ def get_db_connection(db_path: Path | str | None = None) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
 
 def run_migrations(db_path: Path | str | None = None) -> None:
     with get_db_connection(db_path) as conn:

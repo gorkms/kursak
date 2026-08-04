@@ -39,6 +39,7 @@ class TestSecretRedaction:
 
     def test_config_safe_dump_redacts(self):
         from kursak.config import Settings
+
         s = Settings()
         dump = s.safe_dump()
         for key in ("virustotal_api_key", "abuseipdb_api_key"):
@@ -51,8 +52,13 @@ class TestSecretRedaction:
 
         fmt = JsonFormatter()
         record = logging.LogRecord(
-            name="test", level=logging.INFO, pathname="", lineno=0,
-            msg="test", args=(), exc_info=None,
+            name="test",
+            level=logging.INFO,
+            pathname="",
+            lineno=0,
+            msg="test",
+            args=(),
+            exc_info=None,
         )
         record.api_key = "SUPER_SECRET"
         output = fmt.format(record)

@@ -49,11 +49,17 @@ class TestIOCCommand:
 
 class TestAnalyzeCommand:
     def test_analyze_text_file(self, sample_text: Path, tmp_path: Path):
-        result = runner.invoke(app, [
-            "analyze", str(sample_text),
-            "--report", "json",
-            "--output", str(tmp_path / "reports"),
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "analyze",
+                str(sample_text),
+                "--report",
+                "json",
+                "--output",
+                str(tmp_path / "reports"),
+            ],
+        )
         assert result.exit_code == 0
         assert "Analysis complete" in result.stdout or "Score" in result.stdout
 
@@ -66,26 +72,43 @@ class TestAnalyzeCommand:
         assert result.exit_code == 1
 
     def test_analyze_markdown_format(self, sample_text: Path, tmp_path: Path):
-        result = runner.invoke(app, [
-            "analyze", str(sample_text),
-            "--report", "markdown",
-            "--output", str(tmp_path / "reports"),
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "analyze",
+                str(sample_text),
+                "--report",
+                "markdown",
+                "--output",
+                str(tmp_path / "reports"),
+            ],
+        )
         assert result.exit_code == 0
 
     def test_analyze_html_format(self, sample_text: Path, tmp_path: Path):
-        result = runner.invoke(app, [
-            "analyze", str(sample_text),
-            "--report", "html",
-            "--output", str(tmp_path / "reports"),
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "analyze",
+                str(sample_text),
+                "--report",
+                "html",
+                "--output",
+                str(tmp_path / "reports"),
+            ],
+        )
         assert result.exit_code == 0
 
     def test_analyze_invalid_format(self, sample_text: Path):
-        result = runner.invoke(app, [
-            "analyze", str(sample_text),
-            "--report", "pdf",
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "analyze",
+                str(sample_text),
+                "--report",
+                "pdf",
+            ],
+        )
         assert result.exit_code == 1
 
 
@@ -106,4 +129,8 @@ class TestNoArgs:
         result = runner.invoke(app, [])
         assert result.exit_code in (0, 2)
         # no_args_is_help=True shows help text
-        assert "Usage" in result.stdout or "help" in result.stdout.lower() or "kursak" in result.stdout.lower()
+        assert (
+            "Usage" in result.stdout
+            or "help" in result.stdout.lower()
+            or "kursak" in result.stdout.lower()
+        )

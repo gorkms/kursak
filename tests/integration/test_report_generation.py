@@ -25,6 +25,7 @@ class TestJsonReport:
         assert path.exists()
         assert path.suffix == ".json"
         import json
+
         data = json.loads(path.read_text())
         assert "report_id" in data
 
@@ -35,6 +36,7 @@ class TestJsonReport:
 
     def test_roundtrip(self, tmp_path: Path, report):
         from kursak.models.schemas import AnalysisReport
+
         gen = JsonReportGenerator(tmp_path)
         path = gen.generate(report)
         restored = AnalysisReport.model_validate_json(path.read_text())

@@ -56,7 +56,9 @@ class MarkdownReportGenerator:
             if elf.sections:
                 lines += ["| Name | Type | Size | Entropy | Flags |", "|---|---:|---:|---:|---|"]
                 for sec in elf.sections[:50]:
-                    lines.append(f"| `{sec.name}` | {sec.section_type or ''} | {sec.size} | {sec.entropy:.3f} | {sec.flags or ''} |")
+                    lines.append(
+                        f"| `{sec.name}` | {sec.section_type or ''} | {sec.size} | {sec.entropy:.3f} | {sec.flags or ''} |"
+                    )
             else:
                 lines.append("- No sections parsed.")
             lines.append("")
@@ -66,7 +68,9 @@ class MarkdownReportGenerator:
                 lines += ["| Type | Value | Severity | Private |", "|---|---|---|---|"]
                 for ioc in report.extracted_iocs.indicators[:200]:
                     val = ioc.defanged_value or ioc.raw_value
-                    lines.append(f"| {ioc.ioc_type.value} | `{val}` | {ioc.severity.value} | {ioc.is_private} |")
+                    lines.append(
+                        f"| {ioc.ioc_type.value} | `{val}` | {ioc.severity.value} | {ioc.is_private} |"
+                    )
             else:
                 lines.append("- No IOCs extracted.")
             lines.append("")
@@ -74,7 +78,9 @@ class MarkdownReportGenerator:
             lines += ["## MITRE ATT&CK Linux Mapping"]
             if report.mitre_attack.techniques:
                 for t in report.mitre_attack.techniques:
-                    lines.append(f"- **{t.technique_id} {t.technique_name}** ({t.tactic}) — {t.evidence}")
+                    lines.append(
+                        f"- **{t.technique_id} {t.technique_name}** ({t.tactic}) — {t.evidence}"
+                    )
             else:
                 lines.append("- No mappings generated.")
             lines.append("")
@@ -83,7 +89,9 @@ class MarkdownReportGenerator:
             if risk.factors:
                 lines += ["| Category | Points | Evidence | Source |", "|---|---:|---|---|"]
                 for f in risk.factors:
-                    lines.append(f"| {f.category} | {f.points} | {f.evidence} | {f.source_module} |")
+                    lines.append(
+                        f"| {f.category} | {f.points} | {f.evidence} | {f.source_module} |"
+                    )
             else:
                 lines.append("- No significant risk factors observed.")
             lines.append("")

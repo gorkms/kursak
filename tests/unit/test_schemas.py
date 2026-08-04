@@ -48,8 +48,10 @@ class TestSchemaValidation:
             tool_version="0.2.0",
             analyzed_at=datetime(2026, 1, 1, tzinfo=UTC),
             file_metadata=FileMetadata(
-                file_name="test.bin", file_path="/tmp/test.bin",
-                file_size_bytes=100, file_size_human="100 B",
+                file_name="test.bin",
+                file_path="/tmp/test.bin",
+                file_size_bytes=100,
+                file_size_human="100 B",
             ),
             hashes=HashResult(md5="a" * 32, sha1="b" * 40, sha256="c" * 64),
             risk_score=RiskScoreResult(score=42, verdict=Verdict.MEDIUM),

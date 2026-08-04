@@ -14,7 +14,9 @@ class CTIEnricher:
     def __init__(self) -> None:
         self.settings = load_settings()
 
-    def enrich(self, hashes: HashResult, iocs: IOCResult | None = None) -> list[CTIEnrichmentResult]:
+    def enrich(
+        self, hashes: HashResult, iocs: IOCResult | None = None
+    ) -> list[CTIEnrichmentResult]:
         if not self.settings.enable_external_enrichment:
             return []
         # Provider implementations can be added later. Returning cleanly keeps

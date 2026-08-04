@@ -9,6 +9,7 @@ PERSISTENCE_PATTERNS = {
     "autostart": [".config/autostart"],
 }
 
+
 def match_persistence_patterns(strings: list[str]) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {k: [] for k in PERSISTENCE_PATTERNS}
     for s in strings:
