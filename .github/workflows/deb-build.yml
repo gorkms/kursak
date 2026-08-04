@@ -46,7 +46,7 @@ jobs:
           name: kursak-debian-package
           path: dist/deb/*.deb
 
-      - name: Test Installation (dpkg -i)
+      - name: Test Installation (apt-get install)
         run: |
-          sudo dpkg -i dist/deb/*.deb
+          sudo apt-get install -y ./dist/deb/*.deb
           kursak version
