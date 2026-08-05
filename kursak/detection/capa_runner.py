@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+
 # Subprocess import required to invoke external Mandiant capa binary when requested by user
 import subprocess  # nosec B404
 from pathlib import Path
