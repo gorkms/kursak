@@ -57,6 +57,6 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get install -y ./dist/deb/*.deb
-          kursak --version
+          kursak version
           kursak --help
           sudo apt-get remove -y kursak
