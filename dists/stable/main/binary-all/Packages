@@ -4,14 +4,14 @@ Version: 0.2.1-1
 Priority: optional
 Section: utils
 Maintainer: Kursak Team <maintainer@kursak.dev>
-Installed-Size: 164
-Depends: python3-dotenv, python3-httpx, python3-jinja2, python3-pydantic, python3-rich, python3-typer, python3-yaml, python3:any
+Installed-Size: 208
+Depends: python3-click, python3-dotenv, python3-httpx, python3-jinja2, python3-pydantic, python3-rich, python3-typer, python3-yaml, python3:any
 Filename: pool/main/k/kursak/kursak_0.2.1-1_all.deb
-Size: 28700
-MD5sum: f9f99eebd5e0929ddb92d972352714ab
-SHA1: 7e695b618394a5ed9376d51150cedbf9912a2a52
-SHA256: c1af748c5c6ce0e6761194152e9119781d0d5fdb949c785c691ec3e7f1d37f37
-SHA512: 0521712c6d26fc3d22037811fc2ce333dc8a61438c40b956c79ec4ed8209eca77ebeeba7047873c5f053b1908e1b0ad9c2c2150044acfb195286a8a4968d3714
+Size: 36852
+MD5sum: cd10d467f05041b6199e8051a60d515c
+SHA1: ba495b48b153cecd9f92822a7b61e53b49cc2bb2
+SHA256: 7c3bc97215209bbb4c81356cc96e292442dd91662619e58437591160f73cf6ab
+SHA512: a2e0bfdd86f1b84bf98664f9a0ebef147c420d5ae5d33a98f7f9a19d408d13f19fface77863d3d270dd4185a8bc0cede501d3178fce730096baee4c23f7aa027
 Homepage: https://github.com/kursak/kursak
 Description: Linux malware triage and CTI CLI tool
  Kursak is a specialized Command Line Interface (CLI) application
