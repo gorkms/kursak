@@ -102,7 +102,7 @@ else
 fi
 
 # 5. GPG Signing (if GPG key provided or available)
-if [[ -n "$GPG_KEY_ID" ]] || gpg --list-secret-keys >/dev/null 2>&1; then
+if [[ -n "$GPG_KEY_ID" ]] || gpg --list-secret-keys | grep -q sec; then
     echo "[APT-REPO] Signing repository with GPG..."
     GPG_CMD=(gpg --batch --yes)
     if [[ -n "$GPG_KEY_ID" ]]; then
@@ -110,19 +110,24 @@ if [[ -n "$GPG_KEY_ID" ]] || gpg --list-secret-keys >/dev/null 2>&1; then
     fi
 
     # Detached signature
-    "${GPG_CMD[@]}" --detach-sign --armor --output dists/stable/Release.gpg dists/stable/Release || echo "[APT-REPO][WARN] Release.gpg signing skipped."
+    "${GPG_CMD[@]}" --detach-sign --armor --output dists/stable/Release.gpg dists/stable/Release
     
     # Inline signature
-    "${GPG_CMD[@]}" --clearsign --output dists/stable/InRelease dists/stable/Release || echo "[APT-REPO][WARN] InRelease signing skipped."
+    "${GPG_CMD[@]}" --clearsign --output dists/stable/InRelease dists/stable/Release
+
+    # Verify GPG signatures
+    echo "[APT-REPO] Verifying GPG signatures..."
+    gpg --verify dists/stable/Release.gpg dists/stable/Release
+    gpg --verify dists/stable/InRelease
 
     # Export public keyring for installation
     if [[ -n "$GPG_KEY_ID" ]]; then
-        gpg --armor --export "$GPG_KEY_ID" > kursak-archive-keyring.gpg || true
+        gpg --armor --export "$GPG_KEY_ID" > kursak-archive-keyring.gpg
     else
-        gpg --armor --export > kursak-archive-keyring.gpg || true
+        gpg --armor --export > kursak-archive-keyring.gpg
     fi
 else
-    echo "[APT-REPO][WARN] GPG secret key not detected. Repository built without signatures (unsigned)."
+    echo "[APT-REPO] Notice: GPG secret key not detected. Repository built without signatures (unsigned mode)."
 fi
 
 echo "[APT-REPO] Repository generation complete in $REPO_DIR"

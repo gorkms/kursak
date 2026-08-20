@@ -31,6 +31,20 @@ class MarkdownReportGenerator:
             f"- ELF: {report.file_metadata.is_elf}",
             "",
         ]
+        if report.archive_metadata:
+            arch = report.archive_metadata
+            lines += [
+                "## Archive Information",
+                f"- Format: {arch.format}",
+                f"- Encrypted: {'Yes' if arch.is_encrypted else 'No'}",
+                f"- Password: {arch.password_used or 'None'}",
+                f"- Extracted Files: {arch.extracted_files_count}",
+                f"- Nested Archives: {arch.nested_archive_count}",
+                f"- Selected Payload: `{arch.selected_payload_name}`",
+                f"- Payload SHA256: `{arch.selected_payload_sha256}`",
+                f"- Archive SHA256: `{arch.archive_sha256}`",
+                "",
+            ]
         if report.elf_analysis:
             elf = report.elf_analysis
             lines += [

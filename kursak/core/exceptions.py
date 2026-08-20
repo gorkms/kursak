@@ -23,3 +23,19 @@ class EmptyFileError(FileAccessError):
 
 class UnsupportedFormatError(TriageError):
     """Raised when a module cannot analyze the supplied file type."""
+
+
+class ArchiveError(TriageError):
+    """Base exception for archive processing errors."""
+
+
+class ArchiveBombError(ArchiveError):
+    """Raised when an archive exceeds safety resource limits."""
+
+
+class ArchiveSecurityError(ArchiveError):
+    """Raised when an archive contains malicious traversal entries (Zip Slip)."""
+
+
+class ArchivePasswordError(ArchiveError):
+    """Raised when password-protected archive cannot be decrypted with provided/default passwords."""

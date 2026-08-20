@@ -29,6 +29,7 @@ jobs:
 
       - name: Install Debian Build Dependencies
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip build wheel hatchling
           pip install -e ".[dev]"
           sudo apt-get update
@@ -36,13 +37,15 @@ jobs:
 
       - name: Build Debian Package
         run: |
+          set -euo pipefail
           dpkg-buildpackage -us -uc -b
           mkdir -p dist/deb
           cp ../kursak_*.deb dist/deb/
 
       - name: Run Lintian Package Quality Audit
         run: |
-          lintian --no-tag-display-limit dist/deb/*.deb || true
+          set -euo pipefail
+          lintian --no-tag-display-limit dist/deb/*.deb
 
       - name: Upload Debian Package Artifact
         uses: actions/upload-artifact@v4
@@ -50,7 +53,10 @@ jobs:
           name: kursak-debian-package
           path: dist/deb/*.deb
 
-      - name: Test Installation (apt-get install)
+      - name: Test Package Installation & Execution
         run: |
+          set -euo pipefail
           sudo apt-get install -y ./dist/deb/*.deb
-          kursak version
+          kursak --version
+          kursak --help
+          sudo apt-get remove -y kursak

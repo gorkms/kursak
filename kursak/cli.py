@@ -8,14 +8,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
+import click
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from typer.core import TyperGroup
 
 from kursak import __version__
 from kursak.analyzers.elf_analyzer import analyze_elf
+from kursak.banner import render_banner, should_show_banner
 from kursak.config import load_settings
+from kursak.core.archive import ArchiveProcessor
 from kursak.core.exceptions import KursakError
 from kursak.core.file_identifier import identify_file
 from kursak.core.hashing import compute_hashes
@@ -33,16 +37,29 @@ from kursak.reporting.markdown_report import MarkdownReportGenerator
 from kursak.storage.repository import HistoryRepository
 from kursak.utils.logger import setup_logging
 
+console = Console()
+err_console = Console(stderr=True)
+
+
+class KursakTyperGroup(TyperGroup):
+    """Custom TyperGroup that renders the Kursak banner before root help text."""
+
+    def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+        if ctx.parent is None and should_show_banner():
+            render_banner(err_console)
+        super().format_help(ctx, formatter)
+
+
 app = typer.Typer(
-    name="kursak", help="Defensive Linux malware triage, CTI and DFIR CLI.", no_args_is_help=True
+    cls=KursakTyperGroup,
+    name="kursak",
+    help="Defensive Linux malware triage, CTI and DFIR CLI.",
+    no_args_is_help=True,
 )
 config_app = typer.Typer(help="Configuration commands")
 history_app = typer.Typer(help="Analysis history commands")
 app.add_typer(config_app, name="config")
 app.add_typer(history_app, name="history")
-
-console = Console()
-err_console = Console(stderr=True)
 
 
 def _setup(verbose: bool, json_log: bool) -> None:
@@ -75,6 +92,9 @@ def analyze(
     output: Annotated[Path, typer.Option("--output", "-o", help="Output directory")] = Path(
         "reports"
     ),
+    password: Annotated[
+        str | None, typer.Option("--password", "-p", help="Optional archive password")
+    ] = None,
     enable_enrich: Annotated[
         bool, typer.Option("--enable-enrich", help="Enable external CTI enrichment")
     ] = False,
@@ -88,111 +108,155 @@ def analyze(
     defang_iocs: Annotated[bool, typer.Option("--defang-iocs/--no-defang-iocs")] = True,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
     json_log: Annotated[bool, typer.Option("--json-log")] = False,
+    debug: Annotated[
+        bool,
+        typer.Option(
+            "--debug", help="Enable debug mode for archive extraction and diagnostic logging"
+        ),
+    ] = False,
 ) -> None:
     """Run full static Linux malware triage pipeline."""
-    _setup(verbose, json_log)
+    _setup(verbose or debug, json_log)
     settings = load_settings(
         max_file_size_mb=max_file_size_mb, enable_external_enrichment=enable_enrich
     )
     start = time.time()
     modules: list[ModuleStatus] = []
     try:
-        meta = identify_file(file_path, max_size_mb=settings.max_file_size_mb)
-        modules.append(ModuleStatus(module_name="file_identifier", status="success"))
-        hashes = compute_hashes(file_path)
-        modules.append(ModuleStatus(module_name="hashing", status="success"))
-        elf_res = None
-        if meta.is_elf:
-            elf_res = analyze_elf(file_path)
-            modules.append(ModuleStatus(module_name="elf_analyzer", status="success"))
-        else:
-            modules.append(
-                ModuleStatus(module_name="elf_analyzer", status="skipped", error_message="not ELF")
-            )
-        strings_res = extract_strings(file_path)
-        modules.append(ModuleStatus(module_name="strings", status="success"))
-        ioc_res = IOCExtractor(defang_default=defang_iocs).extract(strings_res)
-        modules.append(ModuleStatus(module_name="ioc_extractor", status="success"))
-
-        yara_result = None
-        if yara_rules:
-            try:
-                yara_result = YaraScanner(yara_rules).scan(file_path)
-                modules.append(ModuleStatus(module_name="yara_scanner", status="success"))
-            except YaraMissingError as exc:
+        with ArchiveProcessor(
+            file_path,
+            password=password,
+            max_archive_size_mb=settings.max_archive_size_mb,
+            max_extracted_size_mb=settings.max_extracted_size_mb,
+            max_files=settings.max_archive_file_count,
+            max_depth=settings.max_archive_nesting_depth,
+            default_passwords=settings.archive_default_passwords,
+            debug=debug,
+        ) as archive_engine:
+            if archive_engine.is_archive:
+                if not archive_engine.primary_payload:
+                    raise KursakError(f"No valid payload files found inside archive: {file_path}")
+                target_file = Path(archive_engine.primary_payload.file_path)
+                archive_meta = archive_engine.archive_metadata
                 modules.append(
                     ModuleStatus(
-                        module_name="yara_scanner", status="skipped", error_message=str(exc)
+                        module_name="archive_processor",
+                        status="success",
+                        error_message=f"Format: {archive_engine.format}",
+                    )
+                )
+            else:
+                target_file = file_path
+                archive_meta = None
+                modules.append(
+                    ModuleStatus(
+                        module_name="archive_processor",
+                        status="skipped",
+                        error_message="not an archive",
                     )
                 )
 
-        capa_results = None
-        if enable_capa:
-            try:
-                capa_results = CapaRunner(timeout=settings.analysis_timeout_seconds).scan(file_path)
-                modules.append(ModuleStatus(module_name="capa_runner", status="success"))
-            except CapaMissingError as exc:
+            meta = identify_file(target_file, max_size_mb=settings.max_file_size_mb)
+            modules.append(ModuleStatus(module_name="file_identifier", status="success"))
+            hashes = compute_hashes(target_file)
+            modules.append(ModuleStatus(module_name="hashing", status="success"))
+            elf_res = None
+            if meta.is_elf:
+                elf_res = analyze_elf(target_file)
+                modules.append(ModuleStatus(module_name="elf_analyzer", status="success"))
+            else:
                 modules.append(
                     ModuleStatus(
-                        module_name="capa_runner", status="skipped", error_message=str(exc)
+                        module_name="elf_analyzer", status="skipped", error_message="not ELF"
+                    )
+                )
+            strings_res = extract_strings(target_file)
+            modules.append(ModuleStatus(module_name="strings", status="success"))
+            ioc_res = IOCExtractor(defang_default=defang_iocs).extract(strings_res)
+            modules.append(ModuleStatus(module_name="ioc_extractor", status="success"))
+
+            yara_result = None
+            if yara_rules:
+                try:
+                    yara_result = YaraScanner(yara_rules).scan(target_file)
+                    modules.append(ModuleStatus(module_name="yara_scanner", status="success"))
+                except YaraMissingError as exc:
+                    modules.append(
+                        ModuleStatus(
+                            module_name="yara_scanner", status="skipped", error_message=str(exc)
+                        )
+                    )
+
+            capa_results = None
+            if enable_capa:
+                try:
+                    capa_results = CapaRunner(timeout=settings.analysis_timeout_seconds).scan(
+                        target_file
+                    )
+                    modules.append(ModuleStatus(module_name="capa_runner", status="success"))
+                except CapaMissingError as exc:
+                    modules.append(
+                        ModuleStatus(
+                            module_name="capa_runner", status="skipped", error_message=str(exc)
+                        )
+                    )
+
+            mitre = MitreMapper().map_artifacts(
+                elf_res=elf_res, strings_res=strings_res, capa_results=capa_results
+            )
+            modules.append(ModuleStatus(module_name="mitre_mapper", status="success"))
+
+            cti = CTIEnricher().enrich(hashes, ioc_res) if enable_enrich else []
+            if enable_enrich:
+                modules.append(
+                    ModuleStatus(
+                        module_name="cti_enrichment",
+                        status="success" if cti else "skipped",
+                        error_message=None if cti else "no configured provider",
                     )
                 )
 
-        mitre = MitreMapper().map_artifacts(
-            elf_res=elf_res, strings_res=strings_res, capa_results=capa_results
-        )
-        modules.append(ModuleStatus(module_name="mitre_mapper", status="success"))
-
-        cti = CTIEnricher().enrich(hashes, ioc_res) if enable_enrich else []
-        if enable_enrich:
-            modules.append(
-                ModuleStatus(
-                    module_name="cti_enrichment",
-                    status="success" if cti else "skipped",
-                    error_message=None if cti else "no configured provider",
+            risk = compute_risk_score(
+                metadata=meta,
+                hash_res=hashes,
+                elf_res=elf_res,
+                strings_res=strings_res,
+                ioc_res=ioc_res,
+                yara_results=yara_result,
+                capa_results=capa_results,
+                mitre_results=mitre,
+                cti_results=cti,
+            )
+            report_obj = AnalysisReport(
+                report_id=str(uuid.uuid4()),
+                tool_version=__version__,
+                analyzed_at=datetime.now(timezone.utc),
+                analysis_duration_ms=(time.time() - start) * 1000,
+                archive_metadata=archive_meta,
+                file_metadata=meta,
+                hashes=hashes,
+                elf_analysis=elf_res,
+                string_extraction=strings_res,
+                extracted_iocs=ioc_res,
+                yara_matches=yara_result,
+                capa_results=capa_results,
+                mitre_attack=mitre,
+                cti_enrichment=cti,
+                risk_score=risk,
+                modules_executed=modules,
+            )
+            try:
+                HistoryRepository().save_report(report_obj)
+            except Exception as exc:
+                console.print(f"[yellow]history save skipped:[/yellow] {exc}")
+            out_path = _generator(report, output).generate(report_obj)
+            console.print(
+                Panel(
+                    f"Score: {risk.score}/100 ({risk.verdict.value})\nReport: {out_path}",
+                    title="Analysis complete",
+                    border_style="green",
                 )
             )
-
-        risk = compute_risk_score(
-            metadata=meta,
-            hash_res=hashes,
-            elf_res=elf_res,
-            strings_res=strings_res,
-            ioc_res=ioc_res,
-            yara_results=yara_result,
-            capa_results=capa_results,
-            mitre_results=mitre,
-            cti_results=cti,
-        )
-        report_obj = AnalysisReport(
-            report_id=str(uuid.uuid4()),
-            tool_version=__version__,
-            analyzed_at=datetime.now(timezone.utc),
-            analysis_duration_ms=(time.time() - start) * 1000,
-            file_metadata=meta,
-            hashes=hashes,
-            elf_analysis=elf_res,
-            string_extraction=strings_res,
-            extracted_iocs=ioc_res,
-            yara_matches=yara_result,
-            capa_results=capa_results,
-            mitre_attack=mitre,
-            cti_enrichment=cti,
-            risk_score=risk,
-            modules_executed=modules,
-        )
-        try:
-            HistoryRepository().save_report(report_obj)
-        except Exception as exc:
-            console.print(f"[yellow]history save skipped:[/yellow] {exc}")
-        out_path = _generator(report, output).generate(report_obj)
-        console.print(
-            Panel(
-                f"Score: {risk.score}/100 ({risk.verdict.value})\nReport: {out_path}",
-                title="Analysis complete",
-                border_style="green",
-            )
-        )
     except Exception as exc:
         _die(exc, verbose)
 

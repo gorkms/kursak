@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publish-apt-repo:
-    name: "Build and Deploy APT Repository"
+  validate-and-build-apt:
+    name: "Build and Validate APT Repository"
     runs-on: ubuntu-latest
 
     steps:
@@ -32,6 +32,7 @@ jobs:
 
       - name: Install Debian & APT Repository Build Dependencies
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip build wheel hatchling
           pip install -e ".[dev]"
           sudo apt-get update
@@ -39,6 +40,7 @@ jobs:
 
       - name: Build Debian Package (.deb)
         run: |
+          set -euo pipefail
           dpkg-buildpackage -us -uc -b
           mkdir -p dist/deb
           cp ../kursak_*.deb dist/deb/
@@ -48,6 +50,7 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
+          set -euo pipefail
           if [ -n "$GPG_PRIVATE_KEY" ]; then
             echo "Importing GPG Signing Key..."
             echo "$GPG_PRIVATE_KEY" | gpg --batch --import
@@ -70,10 +73,42 @@ jobs:
 
       - name: Generate APT Repository Layout & Metadata
         run: |
+          set -euo pipefail
           ./scripts/generate_apt_repo.sh dist/apt-repo dist/deb
+
+      - name: Validate APT Repository Indexes & Signatures
+        run: |
+          set -euo pipefail
+          cd dist/apt-repo
+          echo "Validating APT repository files..."
+          test -f dists/stable/main/binary-all/Packages
+          test -f dists/stable/main/binary-all/Packages.gz
+          test -f dists/stable/main/binary-all/Packages.xz
+          test -f dists/stable/main/binary-amd64/Packages
+          test -f dists/stable/main/binary-amd64/Packages.gz
+          test -f dists/stable/main/binary-amd64/Packages.xz
+          test -f dists/stable/Release
+          test -f dists/stable/InRelease
+          test -f dists/stable/Release.gpg
+          echo "Verifying Release signatures..."
+          gpg --verify dists/stable/Release.gpg dists/stable/Release
+          gpg --verify dists/stable/InRelease
+          echo "APT repository structure and signatures validated successfully."
 
       - name: Upload APT Repository Artifact
         uses: actions/upload-artifact@v4
+        with:
+          name: kursak-apt-repository
+          path: dist/apt-repo
+
+  deploy-apt-repo:
+    name: "Deploy APT Repository to GitHub Pages"
+    runs-on: ubuntu-latest
+    needs: validate-and-build-apt
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    steps:
+      - name: Download APT Repository Artifact
+        uses: actions/download-artifact@v4
         with:
           name: kursak-apt-repository
           path: dist/apt-repo

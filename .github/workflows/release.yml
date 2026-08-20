@@ -32,24 +32,30 @@ jobs:
 
       - name: Install Build Tools & Debian Build Dependencies
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip build wheel hatchling cyclonedx-bom
           pip install -e ".[dev]"
           sudo apt-get update
           sudo apt-get install -y python3-all python3-hatchling pybuild-plugin-pyproject debhelper dh-python fakeroot build-essential python3-build lintian gpg
 
       - name: Build sdist and wheel
-        run: python -m build
+        run: |
+          set -euo pipefail
+          python -m build
 
       - name: Build Debian Package
         run: |
+          set -euo pipefail
           dpkg-buildpackage -us -uc -b
 
       - name: Run Lintian Audit
         run: |
-          lintian --no-tag-display-limit ../kursak_*.deb || true
+          set -euo pipefail
+          lintian --no-tag-display-limit ../kursak_*.deb
 
       - name: Generate Software Bill of Materials (SBOM)
         run: |
+          set -euo pipefail
           cyclonedx-py environment --output-format json --output-file dist/kursak-sbom.cyclonedx.json
           cyclonedx-py environment --output-format xml --output-file dist/kursak-sbom.cyclonedx.xml
 
@@ -58,6 +64,7 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
+          set -euo pipefail
           mkdir release-artifacts
           cp dist/* release-artifacts/
           cp ../kursak_*.deb release-artifacts/
@@ -67,7 +74,7 @@ jobs:
           if [ -n "$GPG_PRIVATE_KEY" ]; then
             echo "Importing GPG Signing Key..."
             echo "$GPG_PRIVATE_KEY" | gpg --batch --import
-            gpg --batch --yes --detach-sign --armor SHA256SUMS || true
+            gpg --batch --yes --detach-sign --armor -o SHA256SUMS.asc SHA256SUMS
           else
             echo "Generating release GPG key for signature generation..."
             echo "Key-Type: RSA" > gpg-gen-key-spec
@@ -80,8 +87,10 @@ jobs:
             echo "%no-protection" >> gpg-gen-key-spec
             echo "%commit" >> gpg-gen-key-spec
             gpg --batch --generate-key gpg-gen-key-spec
-            gpg --batch --yes --detach-sign --armor -o SHA256SUMS.gpg SHA256SUMS || true
+            gpg --batch --yes --detach-sign --armor -o SHA256SUMS.asc SHA256SUMS
           fi
+          echo "Verifying SHA256SUMS signature..."
+          gpg --verify SHA256SUMS.asc SHA256SUMS
 
       - name: Upload Release Artifacts (Actions)
         uses: actions/upload-artifact@v4

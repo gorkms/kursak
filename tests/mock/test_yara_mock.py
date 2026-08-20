@@ -82,3 +82,36 @@ class TestYaraWithMock:
             result = scanner.scan(target)
             assert result.rules_matched == 1
             assert result.matches[0].rule_name == "test_rule"
+
+    def test_scan_with_string_match_tuples_and_compile_error(
+        self, yara_rule_dir: Path, tmp_path: Path, mock_yara_module
+    ):
+        mock_yara_module.compile.side_effect = Exception("Syntax error in YARA rule")
+
+        with patch.dict(sys.modules, {"yara": mock_yara_module}):
+            import importlib
+
+            from kursak.detection import yara_scanner
+
+            importlib.reload(yara_scanner)
+            scanner = yara_scanner.YaraScanner(yara_rule_dir)
+            assert len(scanner.errors) == 1
+            assert "Syntax error" in scanner.errors[0]
+
+    def test_scan_exception_handling(self, yara_rule_dir: Path, tmp_path: Path, mock_yara_module):
+        mock_compiled = MagicMock()
+        mock_compiled.match.side_effect = Exception("Permission denied during YARA scan")
+        mock_yara_module.compile.return_value = mock_compiled
+
+        with patch.dict(sys.modules, {"yara": mock_yara_module}):
+            import importlib
+
+            from kursak.detection import yara_scanner
+
+            importlib.reload(yara_scanner)
+            scanner = yara_scanner.YaraScanner(yara_rule_dir)
+            target = tmp_path / "target.bin"
+            target.write_bytes(b"data")
+            res = scanner.scan(target)
+            assert len(res.errors) == 1
+            assert "Permission denied" in res.errors[0]

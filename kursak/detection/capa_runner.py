@@ -1,12 +1,8 @@
-"""Optional Mandiant capa subprocess integration."""
-
 from __future__ import annotations
 
 import json
 import shutil
-
-# Subprocess import required to invoke external Mandiant capa binary when requested by user
-import subprocess  # nosec B404
+import subprocess
 from pathlib import Path
 
 from kursak.core.exceptions import TriageError
@@ -29,10 +25,9 @@ class CapaRunner:
     def scan(self, target_file: Path | str) -> list[CapaCapabilityResult]:
         cmd = [self.capa_path or "capa", "-j", "-q", str(target_file)]
         try:
-            # Safe subprocess execution: list-form command with resolved binary path and no shell=True
             result = subprocess.run(
                 cmd, capture_output=True, text=True, timeout=self.timeout, check=False
-            )  # nosec B603
+            )
         except subprocess.TimeoutExpired:
             return [CapaCapabilityResult(errors=[f"capa timeout after {self.timeout} seconds"])]
         except OSError as exc:

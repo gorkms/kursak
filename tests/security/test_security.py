@@ -64,3 +64,77 @@ class TestSecretRedaction:
         output = fmt.format(record)
         assert "SUPER_SECRET" not in output
         assert "REDACTED" in output
+
+
+class TestExtractionSecurity:
+    """Verify isolation, cleanup, path traversal defense, and execution limits during archive extraction."""
+
+    def test_extracted_files_cannot_escape_temp_dir(self, tmp_path: Path):
+        import zipfile
+
+        from kursak.core.archive import ArchiveProcessor
+        from kursak.core.exceptions import ArchiveSecurityError
+
+        zpath = tmp_path / "escape_attempt.zip"
+        with zipfile.ZipFile(zpath, "w") as zf:
+            zf.writestr("../../escaped_file.txt", b"malicious content")
+
+        with pytest.raises(ArchiveSecurityError, match="Zip Slip"):
+            with ArchiveProcessor(zpath):
+                pass
+
+        assert not (tmp_path.parent / "escaped_file.txt").exists()
+
+    def test_extracted_files_cannot_overwrite_arbitrary_files(self, tmp_path: Path):
+        import zipfile
+
+        from kursak.core.archive import ArchiveProcessor
+        from kursak.core.exceptions import ArchiveSecurityError
+
+        target_file = tmp_path / "protected.txt"
+        target_file.write_text("original content")
+
+        zpath = tmp_path / "overwrite_attempt.zip"
+        with zipfile.ZipFile(zpath, "w") as zf:
+            zf.writestr(str(target_file), b"overwritten content")
+
+        with pytest.raises(ArchiveSecurityError):
+            with ArchiveProcessor(zpath):
+                pass
+
+        assert target_file.read_text() == "original content"
+
+    def test_extracted_files_are_cleaned_up_on_exit(self, tmp_path: Path):
+        import zipfile
+
+        from kursak.core.archive import ArchiveProcessor
+
+        zpath = tmp_path / "clean_me.zip"
+        with zipfile.ZipFile(zpath, "w") as zf:
+            zf.writestr("test_payload.elf", b"\x7fELF_temp_payload")
+
+        temp_dir_path = None
+        with ArchiveProcessor(zpath) as engine:
+            temp_dir_path = engine.extract_path
+            assert temp_dir_path is not None
+            assert temp_dir_path.exists()
+            assert (temp_dir_path / "test_payload.elf").exists()
+
+        assert temp_dir_path is not None
+        assert not temp_dir_path.exists()
+
+    def test_extracted_files_cannot_create_persistent_files(self, tmp_path: Path):
+        import zipfile
+
+        from kursak.core.archive import ArchiveProcessor
+
+        zpath = tmp_path / "persistent_test.zip"
+        with zipfile.ZipFile(zpath, "w") as zf:
+            zf.writestr("temp_artifact.bin", b"temporary bytes")
+
+        engine = ArchiveProcessor(zpath)
+        engine.process()
+        temp_dir = engine.extract_path
+        assert temp_dir is not None and temp_dir.exists()
+        engine.cleanup()
+        assert not temp_dir.exists()

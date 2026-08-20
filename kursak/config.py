@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     )
 
     max_file_size_mb: int = Field(100, ge=1, le=4096)
+    max_archive_size_mb: int = Field(500, ge=1, le=4096)
+    max_extracted_size_mb: int = Field(2000, ge=1, le=10240)
+    max_archive_file_count: int = Field(1000, ge=1, le=50000)
+    max_archive_nesting_depth: int = Field(5, ge=1, le=20)
+    archive_default_passwords: list[str] = Field(
+        default_factory=lambda: ["infected", "malware", "infected123"]
+    )
     analysis_timeout_seconds: int = Field(60, ge=5, le=3600)
     enable_external_enrichment: bool = False
     virustotal_api_key: SecretStr | None = None

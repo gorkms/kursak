@@ -1,5 +1,4 @@
 """Pydantic data contracts used by all kursak modules.
-
 The models are intentionally JSON-friendly so reports can be stored, passed to
 SIEM/SOAR tools, or rendered into Markdown/HTML without module-specific hacks.
 """
@@ -245,11 +244,36 @@ class RiskScoreResult(BaseModel):
     factors: list[RiskFactor] = Field(default_factory=list)
 
 
+class ExtractedPayloadInfo(BaseModel):
+    file_name: str
+    file_path: str
+    file_size_bytes: int
+    sha256: str
+    is_primary: bool = False
+    is_elf: bool = False
+    is_executable: bool = False
+    entropy: float = 0.0
+    priority_score: float = 0.0
+
+
+class ArchiveMetadata(BaseModel):
+    format: str
+    is_encrypted: bool = False
+    password_used: str | None = None
+    extracted_files_count: int = 0
+    nested_archive_count: int = 0
+    selected_payload_name: str
+    selected_payload_sha256: str
+    archive_sha256: str
+    payloads: list[ExtractedPayloadInfo] = Field(default_factory=list)
+
+
 class AnalysisReport(BaseModel):
     report_id: str
     tool_version: str
     analyzed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     analysis_duration_ms: float = 0.0
+    archive_metadata: ArchiveMetadata | None = None
     file_metadata: FileMetadata
     hashes: HashResult
     elf_analysis: ELFAnalysisResult | None = None
