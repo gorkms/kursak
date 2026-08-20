@@ -44,7 +44,7 @@ err_console = Console(stderr=True)
 class KursakTyperGroup(TyperGroup):
     """Custom TyperGroup that renders the Kursak banner before root help text."""
 
-    def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+    def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:  # type: ignore[override]
         if ctx.parent is None and should_show_banner():
             render_banner(err_console)
         super().format_help(ctx, formatter)
