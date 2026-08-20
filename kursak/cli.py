@@ -6,9 +6,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
-import click
 import typer
 from rich.console import Console
 from rich.panel import Panel
@@ -44,8 +43,8 @@ err_console = Console(stderr=True)
 class KursakTyperGroup(TyperGroup):
     """Custom TyperGroup that renders the Kursak banner before root help text."""
 
-    def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:  # type: ignore[override]
-        if ctx.parent is None and should_show_banner():
+    def format_help(self, ctx: Any, formatter: Any) -> None:
+        if getattr(ctx, "parent", None) is None and should_show_banner():
             render_banner(err_console)
         super().format_help(ctx, formatter)
 
